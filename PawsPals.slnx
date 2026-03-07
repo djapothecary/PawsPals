@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="PawsPals.AppHost/PawsPals.AppHost.csproj" Id="1052ae1c-5f01-4990-994b-f7b8f9be50f8" />
+  <Project Path="pawspals.client/pawspals.client.esproj">
+    <Build />
+  </Project>
+  <Project Path="PawsPals.Core/PawsPals.Core.csproj" Id="1c1100e1-cbfa-47aa-a934-b5b1185cd4cc" />
+  <Project Path="PawsPals.Server/PawsPals.Server.csproj" />
+  <Project Path="PawsPals.ServiceDefaults/PawsPals.ServiceDefaults.csproj" />
+</Solution>

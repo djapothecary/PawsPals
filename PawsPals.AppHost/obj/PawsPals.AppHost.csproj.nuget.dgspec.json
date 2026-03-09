@@ -55,18 +55,37 @@
           "dependencies": {
             "Aspire.Dashboard.Sdk.win-x64": {
               "target": "Package",
-              "version": "[13.1.0, )",
+              "version": "[13.1.2, )",
               "autoReferenced": true
             },
             "Aspire.Hosting.AppHost": {
               "target": "Package",
-              "version": "[13.1.0, )",
-              "autoReferenced": true
+              "version": "[13.1.2, )"
+            },
+            "Aspire.Hosting.NodeJs": {
+              "target": "Package",
+              "version": "[9.5.2, )"
             },
             "Aspire.Hosting.Orchestration.win-x64": {
               "target": "Package",
-              "version": "[13.1.0, )",
+              "version": "[13.1.2, )",
               "autoReferenced": true
+            },
+            "Aspire.Hosting.Redis": {
+              "target": "Package",
+              "version": "[13.1.2, )"
+            },
+            "Aspire.StackExchange.Redis.OutputCaching": {
+              "target": "Package",
+              "version": "[13.1.2, )"
+            },
+            "Dapr.AspNetCore": {
+              "target": "Package",
+              "version": "[1.17.3, )"
+            },
+            "Dapr.Common": {
+              "target": "Package",
+              "version": "[1.17.3, )"
             }
           },
           "imports": [

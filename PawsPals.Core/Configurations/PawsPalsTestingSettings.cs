@@ -1,6 +1,6 @@
 namespace PawsPals.Core.Configurations
 {
-    public class TestingSettings
+    public class PawsPalsTestingSettings
     {
         public bool Enabled { get; set; }
         public bool DebugOutput { get; set; }

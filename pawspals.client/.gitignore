@@ -22,16 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-# Prevent committing build artifacts and native binaries
-**/bin/
-**/obj/
-*.dll
-*.pdb
-*.g.props
-*.g.targets
-project.assets.json
-project.nuget.cache
-
-# Keep .gitignore tracked
-!.gitignore

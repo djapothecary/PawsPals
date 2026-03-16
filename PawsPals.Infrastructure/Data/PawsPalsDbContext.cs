@@ -59,6 +59,34 @@ namespace PawsPals.Infrastructure.Data
 
                 //  TPT (Table-Per-Type) Inheritance For PawsLocation
                 builder.Entity<PawsLocations>().ToTable("PawsLocations");
+
+                builder.Entity<LostAndFoundReports>(entity =>
+                {
+                    entity.HasKey(e => e.Id);
+
+                    // 1. Spatial Telemetry (Remains the same)
+                    entity.Property(e => e.LastSeenLocation).HasColumnType("geography");
+                    entity.HasIndex(e => e.LastSeenLocation).IsSpatial();
+
+                    entity.Property(e => e.RecoveryLocation).HasColumnType("geography");
+                    entity.HasIndex(e => e.RecoveryLocation).IsSpatial();
+
+                    // 2. The "Handshake" with Refinery Identity
+                    // We set IsRequired(false) to allow for external/shelter ingestion
+                    entity.HasOne<RefineryUser>()
+                        .WithMany()
+                        .HasForeignKey(e => e.ReporterUserId) // Fixed the 'w' typo here
+                        .IsRequired(false)
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    // 3. The link to the Paws Dossier
+                    entity.HasOne(e => e.Pet)
+                        .WithMany()
+                        .HasForeignKey(e => e.PetProfileId)
+                        .IsRequired(false)
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                });
             }
         }
     }

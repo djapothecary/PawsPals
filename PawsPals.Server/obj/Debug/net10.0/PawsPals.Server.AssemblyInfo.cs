@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PawsPals.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+60093ff609b6348429a71e6be406499073e2d2fa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+640d6d5149a5f1ec4548b39174a7f44f43d9a1d5")]
 [assembly: System.Reflection.AssemblyProductAttribute("PawsPals.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PawsPals.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -50,6 +50,8 @@
   </ItemGroup>
 
   <ItemGroup>
+  <ProjectReference Include="..\..\Refinery\Refinery.AI\Refinery.AI.csproj" />
+  <ProjectReference Include="..\..\Refinery\Refinery.Core\Refinery.Core.csproj" />
   <ProjectReference Include="..\..\Refinery\Refinery.Infrastructure\Refinery.Infrastructure.csproj" />
     <ProjectReference Include="..\pawspals.client\pawspals.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

@@ -34,4 +34,10 @@
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="C:\\Source\\Refinery\\Refinery.AI\\Refinery.AI.csproj" />
+    <ProjectReference Include="C:\\Source\\Refinery\\Refinery\\Refinery.Core\\Refinery.Core.csproj" />
+    <ProjectReference Include="C:\\Source\\Refinery\\Refinery\\Refinery.Infrastructure\\Refinery.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

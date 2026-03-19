@@ -3418,6 +3418,7 @@
         "framework": ".NETCoreApp,Version=v10.0",
         "dependencies": {
           "LLamaSharp": "0.25.0",
+          "Microsoft.AspNetCore.SignalR.StackExchangeRedis": "10.0.3",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.2",
           "Microsoft.Extensions.AI": "10.2.0",
           "Microsoft.Extensions.AI.Abstractions": "10.2.0",
@@ -8748,6 +8749,8 @@
       "NetTopologySuite >= 2.6.0",
       "OllamaSharp >= 5.4.16",
       "PawsPals.ServiceDefaults >= 1.0.0",
+      "Refinery.AI >= 1.0.0",
+      "Refinery.Core >= 1.0.0",
       "Refinery.Infrastructure >= 1.0.0",
       "SQLitePCLRaw.lib.e_sqlite3 >= 2.1.11",
       "Scalar.AspNetCore >= 2.12.35",
@@ -8795,6 +8798,12 @@
           "projectReferences": {
             "C:\\Source\\PawsPals\\PawsPals.ServiceDefaults\\PawsPals.ServiceDefaults.csproj": {
               "projectPath": "C:\\Source\\PawsPals\\PawsPals.ServiceDefaults\\PawsPals.ServiceDefaults.csproj"
+            },
+            "C:\\Source\\Refinery\\Refinery.AI\\Refinery.AI.csproj": {
+              "projectPath": "C:\\Source\\Refinery\\Refinery.AI\\Refinery.AI.csproj"
+            },
+            "C:\\Source\\Refinery\\Refinery.Core\\Refinery.Core.csproj": {
+              "projectPath": "C:\\Source\\Refinery\\Refinery.Core\\Refinery.Core.csproj"
             },
             "C:\\Source\\Refinery\\Refinery.Infrastructure\\Refinery.Infrastructure.csproj": {
               "projectPath": "C:\\Source\\Refinery\\Refinery.Infrastructure\\Refinery.Infrastructure.csproj"

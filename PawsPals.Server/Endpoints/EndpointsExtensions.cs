@@ -1,4 +1,6 @@
-namespace Refinery.Server.Endpoints
+using PawsPals.Server.MapDefaultEndpoints;
+
+namespace PawsPals.Server.Endpoints
 {
     public static class EndpointsExtensions
     {

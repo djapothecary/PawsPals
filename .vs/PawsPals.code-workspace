@@ -1,31 +1,9 @@
 {
   "folders": [
     {
-      "path": "C:\\Source\\PawsPals\\PawsPals.slnx"
-    },
-    {
-      "path": "C:\\Source\\PawsPals\\PawsPals.AppHost"
-    },
-    {
-      "path": "C:\\Source\\PawsPals\\PawsPals.Console"
-    },
-    {
-      "path": "C:\\Source\\PawsPals\\PawsPals.Core"
-    },
-    {
-      "path": "C:\\Source\\PawsPals\\PawsPals.Infrastructure"
-    },
-    {
-      "path": "C:\\Source\\PawsPals\\PawsPals.Server"
-    },
-    {
-      "path": "C:\\Source\\Refinery"
-    },
-    {
-      "path": "../../Users/djapo/AppData/Local/Programs/Ollama"
+      "path": ".."
     }
   ],
-  "dotnet.defaultSolution": "PawsPals.sln",
   "settings": {
     "auto-close-tag.SublimeText3Mode": true,
     "auto-close-tag.activationOnLanguage": [
@@ -377,6 +355,8 @@
     "npm.packageManager": "npm",
     "npm.runSilent": false,
     "npm.scriptExplorerAction": "open",
+    "omnisharp.autoStart": true,
+    "omnisharp.useModernNet": true,
     "outline.icons": true,
     "outline.problems.badges": true,
     "outline.problems.colors": true,

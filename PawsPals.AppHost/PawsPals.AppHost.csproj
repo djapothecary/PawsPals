@@ -13,6 +13,7 @@
     <PackageReference Include="Aspire.Hosting.NodeJs" Version="9.5.2" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="13.1.2" />
     <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="13.1.2" />
+    <PackageReference Include="CommunityToolkit.Aspire.Hosting.Dapr" Version="13.1.2-beta.518" />
     <PackageReference Include="Dapr.AspNetCore" Version="1.17.3" />
     <PackageReference Include="Dapr.Common" Version="1.17.3" />
   </ItemGroup>

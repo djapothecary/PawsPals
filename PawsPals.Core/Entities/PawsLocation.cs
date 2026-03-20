@@ -1,3 +1,6 @@
+using PawsPals.Core.Enums;
+using Refinery.Core.Entities;
+
 namespace PawsPals.Core.Entities
 {
     public class PawsLocation : Location

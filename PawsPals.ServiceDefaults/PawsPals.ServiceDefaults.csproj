@@ -20,4 +20,8 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PawsPals.Core\PawsPals.Core.csproj" />
+  </ItemGroup>
+
 </Project>

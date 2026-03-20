@@ -1,3 +1,5 @@
+using Refinery.Core.Entities;
+
 namespace PawsPals.Core.Entities
 {
     public class PetProfilePicture

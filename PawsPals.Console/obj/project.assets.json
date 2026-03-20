@@ -8654,6 +8654,7 @@
         "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
       ],
       "configFilePaths": [
+        "C:\\Source\\PawsPals\\NuGet.Config",
         "C:\\Users\\djapo\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -8662,9 +8663,8 @@
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "C:\\Program Files\\dotnet\\library-packs": {},
-        "http://pkgs.dev.azure.com": {},
+        "file:///C:/Source/LocalNugetFeed": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {

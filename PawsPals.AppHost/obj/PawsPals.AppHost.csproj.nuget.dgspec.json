@@ -18,6 +18,7 @@
           "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
         ],
         "configFilePaths": [
+          "C:\\Source\\PawsPals\\NuGet.Config",
           "C:\\Users\\djapo\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -26,9 +27,8 @@
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "C:\\Program Files\\dotnet\\library-packs": {},
-          "http://pkgs.dev.azure.com": {},
+          "file:///C:/Source/LocalNugetFeed": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -78,6 +78,10 @@
             "Aspire.StackExchange.Redis.OutputCaching": {
               "target": "Package",
               "version": "[13.1.2, )"
+            },
+            "CommunityToolkit.Aspire.Hosting.Dapr": {
+              "target": "Package",
+              "version": "[13.1.2-beta.518, )"
             },
             "Dapr.AspNetCore": {
               "target": "Package",

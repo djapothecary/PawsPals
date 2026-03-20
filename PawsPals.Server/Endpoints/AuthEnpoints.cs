@@ -1,8 +1,10 @@
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Mvc;
 using Refinery.Core.DTOs;
 using Refinery.Core.Interfaces;
-using Microsoft.AspNetCore.Mvc;
+using Refinery.Core.Records;
+using Refinery.Core.Services;
 
 namespace PawsPals.Server.MapDefaultEndpoints
 {
@@ -45,7 +47,7 @@ namespace PawsPals.Server.MapDefaultEndpoints
                     var response = await authService.LoginAsync(request);
                     if (!response.Success)
                         //  Always return a clean DTO, never a system object
-                        return Results.UnAuthorized();
+                        return Results.Unauthorized();
 
                     return Results.Ok(response);
                 }
@@ -58,7 +60,7 @@ namespace PawsPals.Server.MapDefaultEndpoints
 
             //  POST /update
             group.MapPost("/update", async (
-                [FromBody] UserProfileUpdate userProfile,
+                [FromBody] UserProfileUpdateDto userProfile,
                 IAuthService authService,
                 ILogger<AuthService> logger) =>
             {
@@ -85,7 +87,8 @@ namespace PawsPals.Server.MapDefaultEndpoints
                     var response = await authService.RefreshTokenAsync(request);
                     if (!response.Success)
                         //  Always return a clean DTO, never a system object
-                        return UnAuthorized(new { message = response.Message });
+                        // return Results.Unauthorized(new { message = response.Message });
+                        return Results.Unauthorized();
 
                     return Results.Ok(response);
                 }
@@ -104,10 +107,7 @@ namespace PawsPals.Server.MapDefaultEndpoints
             {
                 try
                 {
-                    var response = await authService.InitiatPasswordResetAsync(request);
-                    if (!response.Success)
-                        //  Always return a clean DTO, never a system object
-                        return Results.BadRequest(new { message = response.Message });
+                    var response = await authService.InitiatePasswordResetAsync(request.Email.ToString());
 
                     return Results.Ok(response); // TODO:   Refactor:   check message returned, may want to change to "Email has been sent"
                     //  buy saying "Email sent" The Refinery is neither confirming nor denying the username is valid

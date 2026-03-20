@@ -8,7 +8,7 @@ namespace PawsPals.Core.Entities
         public string PetProfileId { get; set; } = string.Empty;
 
         //  The physical location of the 'Mark'
-        public Point Coordinate { get; set; } = null;
+        public Point? Coordinates { get; set; } = null;
         public DateTime TimeStamp { get; set; } = DateTime.UtcNow;
 
         //  Navigation

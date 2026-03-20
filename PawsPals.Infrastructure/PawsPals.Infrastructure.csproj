@@ -25,8 +25,15 @@
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.Sqlite" Version="1.51.0-preview" />
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.SqliteVec" Version="1.70.0-preview" />
     <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+    <PackageReference Include="Refinery.AI" Version="1.0.0" />
+    <PackageReference Include="Refinery.Core" Version="1.0.0" />
+    <PackageReference Include="Refinery.Infrastructure" Version="1.0.0" />
     <PackageReference Include="sqlite-vec" Version="0.1.7-alpha.2.1" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.16.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PawsPals.Core\PawsPals.Core.csproj" />
   </ItemGroup>
 
 </Project>

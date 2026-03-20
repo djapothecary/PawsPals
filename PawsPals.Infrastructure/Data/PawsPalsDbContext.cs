@@ -1,11 +1,11 @@
-using Refinery.Core.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using PawsPals.Core.Entities;
 using Refinery.Core.Configurations;
+using Refinery.Core.Entities;
 using Refinery.Core.Enums;
-using System.Runtime.CompilerServices;
-using System.Reflection.Metadata;
+using Refinery.Infrastructure.Data;
 
 namespace PawsPals.Infrastructure.Data
 {
@@ -21,16 +21,16 @@ namespace PawsPals.Infrastructure.Data
         //  1.  Primary Constructor for Runtime (Dependency Injection)
         public PawsPalsDbContext(
             DbContextOptions<PawsPalsDbContext> options,
-            MethodImplOptions<DatabaseSettings> settings
-        ) : base(options)
+            IOptions<DatabaseSettings> settings
+        ) : base((DbContextOptions)options)
         {
-            _dbSettings = settings;
+            _dbSettings = settings.Value;
         }
 
         //  2.  Secondary Constructor for Design-Time(Migrations)
         //  EF Core Migrations tool often needs this to spin up the context
         //  without having the full IOptions container available.
-        public PawsPalsDbContext(DbContexOptions<PawsPalsDbContext> options) : base(options)
+        public PawsPalsDbContext(DbContextOptions<PawsPalsDbContext> options) : base((DbContextOptions)options)
         { }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -41,39 +41,46 @@ namespace PawsPals.Infrastructure.Data
             if (Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
             {
                 //  Add the 'Paws' flavor
-                builder.Entity<PetProfiles>(entity =>
+                builder.Entity<PetProfile>(entity =>
                 {
                     entity.HasKey(p => p.Id);
                     //  1.  Many relationship (One human, many pets)
-                    entity.HasOne<RefineryUser>()
+                    entity.HasOne<User>()
                         .WithMany()
                         .HasForeignKey(p => p.RefineryUserId)
                         .OnDelete(DeleteBehavior.Cascade);
                 });
 
-                builder.Entity<HydrantMarks>(entity =>
+                builder.Entity<HydrantMark>(entity =>
                 {
-                    entity.Property(entity => entity.Coordinate).HasColumnType("geography");
-                    endity.HasIndex(entity => entity.Coordinates).IsSpatial();
+                    entity.Property(entity => entity.Coordinates).HasColumnType("geography");
+                    //  TODO:   Refactor: to resolve .IsSpatial() indexing
+                    // Inside your future migration file:
+                    // migrationBuilder.Sql("CREATE SPATIAL INDEX SPATIAL_HydrantMarks_Coordinate ON HydrantMarks(Coordinate);");
+
                 });
 
                 //  TPT (Table-Per-Type) Inheritance For PawsLocation
-                builder.Entity<PawsLocations>().ToTable("PawsLocations");
+                builder.Entity<PawsLocation>().ToTable("PawsLocations");
 
-                builder.Entity<LostAndFoundReports>(entity =>
+                builder.Entity<LostAndFoundReport>(entity =>
                 {
                     entity.HasKey(e => e.Id);
 
                     // 1. Spatial Telemetry (Remains the same)
                     entity.Property(e => e.LastSeenLocation).HasColumnType("geography");
-                    entity.HasIndex(e => e.LastSeenLocation).IsSpatial();
+                    //  TODO:   Refactor: to resolve .IsSpatial() indexing
+                    // Inside your future migration file:
+                    // migrationBuilder.Sql("CREATE SPATIAL INDEX SPATIAL_HydrantMarks_Coordinate ON HydrantMarks(Coordinate);");
 
                     entity.Property(e => e.RecoveryLocation).HasColumnType("geography");
-                    entity.HasIndex(e => e.RecoveryLocation).IsSpatial();
+                    //  TODO:   Refactor: to resolve .IsSpatial() indexing
+                    // Inside your future migration file:
+                    // migrationBuilder.Sql("CREATE SPATIAL INDEX SPATIAL_HydrantMarks_Coordinate ON HydrantMarks(Coordinate);");
 
                     // 2. The "Handshake" with Refinery Identity
                     // We set IsRequired(false) to allow for external/shelter ingestion
-                    entity.HasOne<RefineryUser>()
+                    entity.HasOne<User>()
                         .WithMany()
                         .HasForeignKey(e => e.ReporterUserId) // Fixed the 'w' typo here
                         .IsRequired(false)

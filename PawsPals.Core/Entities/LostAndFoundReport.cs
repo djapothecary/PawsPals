@@ -1,4 +1,6 @@
-using Refinery.Core.Entities;
+using NetTopologySuite.Geometries;
+using PawsPals.Core.Enums;
+using Location = Refinery.Core.Entities.Location;
 
 namespace PawsPals.Core.Entities
 {

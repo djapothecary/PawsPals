@@ -4,6 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Add your version number here -->
+    <Version>1.2.3-beta</Version>
+    <!-- You can also add a description or other properties -->
+    <InformationalVersion>This is a prerelease package</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +30,10 @@
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.SqliteVec" Version="1.70.0-preview" />
     <PackageReference Include="NetTopologySuite" Version="2.6.0" />
     <PackageReference Include="OllamaSharp" Version="5.4.16" />
+    <PackageReference Include="PawsPals.Console" Version="1.0.0" />
+    <PackageReference Include="Refinery.AI" Version="1.0.0" />
+    <PackageReference Include="Refinery.Core" Version="1.0.0" />
+    <PackageReference Include="Refinery.Infrastructure" Version="1.0.0" />
     <PackageReference Include="Spectre.Console" Version="0.54.1-alpha.0.68" />
     <PackageReference Include="Spectre.Console.Cli" Version="1.0.0-alpha.0.15" />
     <PackageReference Include="Spectre.Console.ImageSharp" Version="0.54.1-alpha.0.68" />
@@ -35,9 +43,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="C:\\Source\\Refinery\\Refinery.AI\\Refinery.AI.csproj" />
-    <ProjectReference Include="C:\\Source\\Refinery\\Refinery\\Refinery.Core\\Refinery.Core.csproj" />
-    <ProjectReference Include="C:\\Source\\Refinery\\Refinery\\Refinery.Infrastructure\\Refinery.Infrastructure.csproj" />
+    <ProjectReference Include="..\Refinery.AI\Refinery.AI.csproj" />
+    <ProjectReference Include="..\Refinery\Refinery.Core\Refinery.Core.csproj" />
+    <ProjectReference Include="..\Refinery\Refinery.Infrastructure\Refinery.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

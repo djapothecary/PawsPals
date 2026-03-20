@@ -1,3 +1,10 @@
+using System.ComponentModel;
+using System.Net.Http.Headers;
+using System.Net.WebSockets;
+using System.Reflection.Metadata;
+using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -5,33 +12,45 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.VectorData;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using OllamaSharp;
-using Scalar.AspNetCore;
-using Spectre.Console;
-using System.Net.Http.Headers;
-using System.Security.Claims;
-using System.Text;
+using PawsPals.Infrastructure;
+using PawsPals.Infrastructure.Data;
+using PawsPals.Server.Endpoints;
+using PawsPals.ServiceDefaults;
+using Refinery.AI.Plugins;
 using Refinery.Core.Configurations;
 using Refinery.Core.Entities;
-using Refinery.Core.Interfaces;
 using Refinery.Infrastructure.Data;
-using System.Security.Cryptography.X509Certificates;
-using System.Net.WebSockets;
-using System.Reflection.Metadata;
-using System.ComponentModel;
-
+using Refinery.Infrastructure.Extensions;
+using Refinery.Infrastructure.Handlers;
+using Refinery.Infrastructure.Hubs;
+using Scalar.AspNetCore;
+using Spectre.Console;
+using StackExchange.Redis;
+using RedisOptions = Refinery.Core.Configurations.RedisOptions;
 
 System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+
+//  --- 0.  Setup logging before builder    ---
+using ILoggerFactory factory = LoggerFactory.Create(loggingBuilder =>
+{
+    loggingBuilder.AddConsole();
+    loggingBuilder.SetMinimumLevel(LogLevel.Information);
+});
+
+ILogger logger = factory.CreateLogger("PawsPals_Logger");
 
 var builder = WebApplication.CreateBuilder(args);
 
 //  --- 1.  CONFIGURATION & OPTIONS     ---
-builder.AddTransient<LoggingDelegatingHandler>();
+builder.Services.AddTransient<LoggingDelegatingHandler>();
 builder.Services.Configure<TestingSettings>(builder.Configuration.GetSection("Testing"));
 
 //  --- 2.  SQL SERVER & IDENTITY   ---
@@ -44,7 +63,7 @@ builder.Services.AddDbContext<PawsPalsDbContext>(options =>
     {
         //  2a. IN-MEMORY BYPASS (Ideal for testing/rapid UI iteration)
         options.UseInMemoryDatabase("PawsPalsInternalDb");
-        builder.Logger.LogInformation("Database Provider: IN_MEMORY DATABASE ACTIVE");
+        logger.LogInformation("Database Provider: IN_MEMORY DATABASE ACTIVE");
     }
     else
     {
@@ -62,15 +81,15 @@ builder.Services.AddDbContext<PawsPalsDbContext>(options =>
             x.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
         });
 
-        builder.Logger.LogInformation($"Database Provider: SQL SERVER ({(builder.Environment.IsDevelopment() ? "Dev" : "Prod")}");
+        logger.LogInformation($"Database Provider: SQL SERVER ({(builder.Environment.IsDevelopment() ? "Dev" : "Prod")})");
     }
 });
 
 //  --- 3.  REGISTER IDENTITY (Required for UserManager<User>)  ---
 
 //  Add SignalR backplane and Redis Output Cache
-var redisSettings = builder.Configuration.GetSection("Redisoptions").Get<RedisOptions>();
-var jwtSettings = builder.Configuration.GetSection("JwtOptions").Get<Jwtoptions>();
+var redisSettings = builder.Configuration.GetSection("RedisOptions").Get<RedisOptions>();
+var jwtSettings = builder.Configuration.GetSection("JwtOptions").Get<JwtOptions>();
 
 //  Explicitly tell IdentityCore to use the JWT Scheme
 builder.Services.AddIdentityCore<User>(options =>
@@ -80,7 +99,7 @@ builder.Services.AddIdentityCore<User>(options =>
     options.SignIn.RequireConfirmedAccount = false;
     options.SignIn.RequireConfirmedEmail = false;
     options.SignIn.RequireConfirmedPhoneNumber = false;
-    options.SignIn.RequireUniqueEmail = true;
+    options.User.RequireUniqueEmail = true;
 
     //  Disable 'Lockout' for testing
     options.Lockout.AllowedForNewUsers = false;
@@ -91,7 +110,7 @@ builder.Services.AddIdentityCore<User>(options =>
 builder.Services.AddAuthentication(options =>
 {
     //  Force the API to use JWT Bearer as the default for everything
-    options.DefaultAuthenticationScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
 })
@@ -107,8 +126,8 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = jwtSettings?.Issuer,
         ValidateAudience = true,
         ValidAudience = jwtSettings?.Audience,
-        ValidateIssuerSigninKey = true,
-        IssuerSigningKey = new SymmetricKey(Encoding.UTF8.GetBytes(jwtSettings!.Key)),
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.Key)),
         ClockSkew = TimeSpan.Zero
     };
 
@@ -138,7 +157,7 @@ builder.Services.AddAuthentication(options =>
                 context.HttpContext.User = reinforcedPrincipal;
             }
 
-            builder.Logger.LogInformation("NEURAL LINK: Principal Reinforced.");
+            logger.LogInformation("NEURAL LINK: Principal Reinforced.");
             return Task.CompletedTask;
         },
         OnMessageReceived = context =>
@@ -157,7 +176,7 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.Addoptions<JwtOptions>()
+builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection("Jwtoptions"))
     .ValidateDataAnnotations()
     .ValidateOnStart();
@@ -176,7 +195,8 @@ builder.Services.AddSignalR()
     .AddStackExchangeRedis(redisConnectionString, options =>
     {
         //  Use a safe default if redisSettings is null during bypass
-        options.Configuration.ChannelPrefix = redisSettings?.ChannelPrefix ?? "PAWSPALS_DEV";
+        options.Configuration.ChannelPrefix = RedisChannel.Literal(redisSettings?.ChannelPrefix ?? "PAWSPALS_DEV");
+
     });
 
 //  VITAL:  This Aspire method handles the internal wiring for the Store
@@ -185,7 +205,7 @@ builder.AddRedisOutputCache("redis-cache");
 builder.Services.AddOutputCache(options =>
 {
     //  Null-safe check for the expiration value
-    int expiry = redisSettings?.DefaultExpirationMinutes ?? 5;
+    int expiry = redisSettings?.DefaultExpirationMinutes ?? 5; // GEMINI FLAG: RedisOptions does not contain a definition for 'DefaultExpirationMinutes'
     options.AddBasePolicy(p => p.Expire(TimeSpan.FromMinutes(expiry)));
 });
 
@@ -200,29 +220,27 @@ builder.Services.AddSignalR(options =>
 .AddStackExchangeRedis(redisConnectionString, options =>
 {
     //  Use a safe default if redisSettings is null during bypass
-    options.Configuration.ChannelPrefix = redisSettings?.ChannelPrefix ?? "PAWSPAL_DEV";
+    options.Configuration.ChannelPrefix = RedisChannel.Literal(redisSettings?.ChannelPrefix ?? "PAWSPALS_DEV");
+
 });
 
 //  Register 'Core' Refinery services
 //  this includes StatusNotifier, AutService, etc
 builder.Services.AddRefineryCore();
 
-builder.Services.AddAuthorization(options =>
-{
-    //  Force EVERY [Authorize] attribute to use JWT Bearer by default
-    options.DefaultPolicy = new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.AddAuthorizationBuilder()
+    .SetDefaultPolicy(new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
         .RequireAuthenticatedUser()
-        .Build();
-});
+        .Build());
 
 builder.Services.AddHealthChecks();
 
 builder.AddServiceDefaults();
 
 //  5.  --- OPENAPI / SWAGGER CONFIGURATION ---
-builder.Services.AddopenApi(options =>
+builder.Services.AddOpenApi(options =>
 {
-    options.AddDocumentTransformer((Document, ContextBoundObject, canellationToken) =>
+    options.AddDocumentTransformer((document, context, canellationToken) =>
     {
         //  5a. Definer the Scheme (This is what the UI uses)
         var scheme = new OpenApiSecurityScheme
@@ -230,32 +248,40 @@ builder.Services.AddopenApi(options =>
             Type = SecuritySchemeType.Http,
             Name = "Authorization",
             In = ParameterLocation.Header,
-            scheme = "Bearer",
+            Scheme = "Bearer",
             BearerFormat = "JWT",
-            DescriptionAttribute = "Institutional-Grade JWT. Usage: Bearer {token}"
+            Description = "Institutional-Grade JWT. Usage: Bearer {token}"
         };
 
         //  5b. Add to Components
-        Document.Components ??= new OpenApiComponents();
-        Document.Components.SecuritySchemes.Add("Bearer", scheme);
+        document.Components ??= new OpenApiComponents();
+        document?.Components?.SecuritySchemes?.Add("Bearer", scheme); // GEMINI FLAG: Is this too many "derefernce nulls"?
 
-        //  5c. Apply globally via the Security Requirement
-        var requirement = new OpenApiSecurityRequirement();
-        var schemeReference = new OpenApiSecurityScheme
+        // 5c. Apply globally via the Security Requirement
+        var requirement = new OpenApiSecurityRequirement
         {
-            ReferenceConverter = new OpenApiReference
             {
-                Type = ReferenceEqualityComparer.SecurityScheme,
-                Id = "Bearer"
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                },
+                new List<string>() // FIXED: Must be a List<string>, not Array.Empty
             }
         };
-        requirement.Add(schemeReference, Array.Empty<string>());
-        Document.SecurityRequirements.Add(requirement);
+
+        // FIXED: Ensure the list exists before adding to it (Prevents the null-dereference warning)
+        document.SecurityRequirements ??= new List<OpenApiSecurityRequirement>();
+        document.SecurityRequirements.Add(requirement);
+
 
         //  5d. Update Metadata for the Principal Engineer
-        Document.Info.Title = "PAWSPALS: COMMAND CENTER API";
-        Document.Info.Version = "v1.0.0";
-        Document.Info.Description = "Hardened Geospatial & Concierge Infrastructure";   //  TODO:   Refactor:   consider renaming this
+        document.Info.Title = "PAWSPALS: COMMAND CENTER API";
+        document.Info.Version = "v1.0.0";
+        document.Info.Description = "Hardened Geospatial & Concierge Infrastructure";   //  TODO:   Refactor:   consider renaming this
 
         return Task.CompletedTask;
     });
@@ -265,7 +291,7 @@ builder.Services.AddopenApi(options =>
 builder.Services.AddHttpClient("OllamaClient", client =>
 {
     client.BaseAddress = new Uri("http://127.0..0.1:11434");
-    client.TimeOut = TimeSpan.FromMinutes(5);
+    client.Timeout = TimeSpan.FromMinutes(5);
 })
 .AddHttpMessageHandler<LoggingDelegatingHandler>()
 //  disable the "ServiceDefaults" resilience for this client
@@ -281,8 +307,8 @@ builder.Services.AddHttpClient("OllamaClient", client =>
 
     //  make the Circuit Breaker less aggressive for local LLMs
     //  this prevents a "Circuit is open" error if on large request failes
-    options.CircuitBreaker.FAilureRation = 0.9; //  only break if 90% of requests fail
-    options.CircuitBreaker.MinimalThoughput = 10;   //  don't even start count until to requests
+    options.CircuitBreaker.FailureRatio = 0.9; //  only break if 90% of requests fail
+    options.CircuitBreaker.MinimumThroughput = 10;   //  don't even start count until to requests
 
     //  disable retries (usually Better to let the user make an action like "Resend" for the LLM)
     options.Retry.MaxRetryAttempts = 1;
@@ -313,7 +339,7 @@ builder.Services.AddCors(options =>
 });
 
 //  simple options class bound from configuration
-builder.Services.Configure<SystemPromptManager>(builder.Configuration.GetSection("Prompts"));
+builder.Services.Configure<SystemPromptConfiguration>(builder.Configuration.GetSection("Prompts"));
 
 builder.Services.AddSingleton<IOllamaApiClient>(sp =>
 {
@@ -387,18 +413,26 @@ builder.Services.AddSingleton(sp =>
 });
 
 //  add remaining services from RefineryServiceExtensions
-builder.Services.AddRefineryDiscovery();
+builder.Services.AddRefineryDiscovery(builder.Configuration);
 builder.Services.AddRefineryIntels();
 builder.Services.AddRefineryFinancials();
-builder.SErvices.AddRefineryAI();
+builder.Services.AddRefineryAI(builder.Configuration);
 
 //  TODO:   Feature:    Add Mock chatter service, register here or add Mock services to
 
-builder.Services.AddKernel()
-    .AddPlugin<LearnedKnowledgePlugin>()
-    .AddPlugin<MemoryPlugin>()
-    .AddPlugin<TimePlugin>()
-    .AddPlugin<WeatherPlugin>();
+//  GEMINI FLAG: This doesn't work
+// builder.Services.AddKernel()
+//     .AddPlugin<LearnedKnowledgePlugin>()
+//     .AddPlugin<MemoryPlugin>()
+//     .AddPlugin<TimePlugin>()
+//     .AddPlugin<WeatherPlugin>();
+
+//  GEMINI FLAG: But this does
+var kernelBuilder = builder.Services.AddKernel();
+kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>();
+kernelBuilder.Plugins.AddFromType<MemoryPlugin>();
+kernelBuilder.Plugins.AddFromType<TimePlugin>();
+kernelBuilder.Plugins.AddFromType<WeatherPlugin>();
 
 var app = builder.Build();
 
@@ -424,8 +458,8 @@ if (app.Environment.IsDevelopment())
 {
     //  seed the database in Development
     using var scope = app.Services.CreateScope();
-    var context = scope.ServiceProvider.GetRequiredService<PawsPalsDbContext>();
-    await DbInitializer.InitializeAsync(context);
+    var context = scope.ServiceProvider.GetRequiredService<PawsPalsDbContext>(); // GEMINI FLAG: The type or namespace name 'PawsPalsDbContext' could not be found (are you missing a using directive or an assembly reference?)
+    await DbInitializer.InitializeAsync(context); // GEMINI FLAG: This exists in PawsPals.Infrastructure.Data (PawsPals.Infrastructure project is not getting referenced)
 
     // This generates the JSON file at /openapi/v1.json
     app.MapOpenApi();
@@ -440,7 +474,7 @@ app.UseAuthorization();
 
 app.UseOutputCache();
 
-app.MapDefaultEndpoints();
+//app.MapDefaultEndpoints();
 app.MapPawsPalsEndpoints();
 
 app.MapHub<RefineryHub>("/hubs/refinery");

@@ -1,5 +1,20 @@
+using System.Reflection;
+using Aspire.Hosting;
+using Aspire.Hosting.Redis;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.PawsPals_Server>("pawspals-server");
+var redis = builder.AddRedis("redis-cache");
+
+var backend = builder.AddProject<Projects.PawsPals_Server>("pawspals-server")
+                .WithReference(redis)   //      injects connection strings automatically
+                .WithDaprSidecar()
+                .WithExternalHttpEndpoints();
+
+builder.AddNpmApp("pawspalsfrontend", "../pawspals.client", "dev")
+        .WithReference(backend)
+        .WithHttpEndpoint(port: 58480, env: "PORT")
+        .WithExternalHttpEndpoints()
+        .WithEnvironment("VITE_API_URL", backend.GetEndpoint("http"));
 
 builder.Build().Run();

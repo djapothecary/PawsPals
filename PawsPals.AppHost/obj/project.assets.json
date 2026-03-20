@@ -327,6 +327,23 @@
           }
         }
       },
+      "CommunityToolkit.Aspire.Hosting.Dapr/13.1.2-beta.518": {
+        "type": "package",
+        "dependencies": {
+          "Aspire.Hosting": "13.1.0",
+          "YamlDotNet": "16.3.0"
+        },
+        "compile": {
+          "lib/net10.0/CommunityToolkit.Aspire.Hosting.Dapr.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/CommunityToolkit.Aspire.Hosting.Dapr.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Dapr.AspNetCore/1.17.3": {
         "type": "package",
         "dependencies": {
@@ -2116,6 +2133,25 @@
         "lib/net8.0/HealthChecks.Uris.xml",
         "lib/netstandard2.0/HealthChecks.Uris.dll",
         "lib/netstandard2.0/HealthChecks.Uris.xml"
+      ]
+    },
+    "CommunityToolkit.Aspire.Hosting.Dapr/13.1.2-beta.518": {
+      "sha512": "vuiFdxsB1GLizYj5FyF3bUAmM71Z317w08+7cnh9FY9K3sD9dOM4o3i/en5qy2OKFj5NjgcjisnvW9Qb19bA+Q==",
+      "type": "package",
+      "path": "communitytoolkit.aspire.hosting.dapr/13.1.2-beta.518",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "communitytoolkit.aspire.hosting.dapr.13.1.2-beta.518.nupkg.sha512",
+        "communitytoolkit.aspire.hosting.dapr.nuspec",
+        "lib/net10.0/CommunityToolkit.Aspire.Hosting.Dapr.dll",
+        "lib/net10.0/CommunityToolkit.Aspire.Hosting.Dapr.xml",
+        "lib/net8.0/CommunityToolkit.Aspire.Hosting.Dapr.dll",
+        "lib/net8.0/CommunityToolkit.Aspire.Hosting.Dapr.xml",
+        "lib/net9.0/CommunityToolkit.Aspire.Hosting.Dapr.dll",
+        "lib/net9.0/CommunityToolkit.Aspire.Hosting.Dapr.xml",
+        "nuget.png"
       ]
     },
     "Dapr.AspNetCore/1.17.3": {
@@ -4203,6 +4239,7 @@
       "Aspire.Hosting.Orchestration.win-x64 >= 13.1.2",
       "Aspire.Hosting.Redis >= 13.1.2",
       "Aspire.StackExchange.Redis.OutputCaching >= 13.1.2",
+      "CommunityToolkit.Aspire.Hosting.Dapr >= 13.1.2-beta.518",
       "Dapr.AspNetCore >= 1.17.3",
       "Dapr.Common >= 1.17.3"
     ]
@@ -4226,6 +4263,7 @@
         "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
       ],
       "configFilePaths": [
+        "C:\\Source\\PawsPals\\NuGet.Config",
         "C:\\Users\\djapo\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
@@ -4234,9 +4272,8 @@
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "C:\\Program Files\\dotnet\\library-packs": {},
-        "http://pkgs.dev.azure.com": {},
+        "file:///C:/Source/LocalNugetFeed": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -4286,6 +4323,10 @@
           "Aspire.StackExchange.Redis.OutputCaching": {
             "target": "Package",
             "version": "[13.1.2, )"
+          },
+          "CommunityToolkit.Aspire.Hosting.Dapr": {
+            "target": "Package",
+            "version": "[13.1.2-beta.518, )"
           },
           "Dapr.AspNetCore": {
             "target": "Package",

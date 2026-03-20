@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "LpU+ZMwrF9c=",
+  "dgSpecHash": "RmftrEfnXKs=",
   "success": true,
   "projectFilePath": "C:\\Source\\PawsPals\\PawsPals.AppHost\\PawsPals.AppHost.csproj",
   "expectedPackageFiles": [
@@ -14,6 +14,7 @@
     "C:\\Users\\djapo\\.nuget\\packages\\aspire.stackexchange.redis.outputcaching\\13.1.2\\aspire.stackexchange.redis.outputcaching.13.1.2.nupkg.sha512",
     "C:\\Users\\djapo\\.nuget\\packages\\aspnetcore.healthchecks.redis\\9.0.0\\aspnetcore.healthchecks.redis.9.0.0.nupkg.sha512",
     "C:\\Users\\djapo\\.nuget\\packages\\aspnetcore.healthchecks.uris\\9.0.0\\aspnetcore.healthchecks.uris.9.0.0.nupkg.sha512",
+    "C:\\Users\\djapo\\.nuget\\packages\\communitytoolkit.aspire.hosting.dapr\\13.1.2-beta.518\\communitytoolkit.aspire.hosting.dapr.13.1.2-beta.518.nupkg.sha512",
     "C:\\Users\\djapo\\.nuget\\packages\\dapr.aspnetcore\\1.17.3\\dapr.aspnetcore.1.17.3.nupkg.sha512",
     "C:\\Users\\djapo\\.nuget\\packages\\dapr.client\\1.17.3\\dapr.client.1.17.3.nupkg.sha512",
     "C:\\Users\\djapo\\.nuget\\packages\\dapr.common\\1.17.3\\dapr.common.1.17.3.nupkg.sha512",

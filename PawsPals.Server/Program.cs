@@ -274,14 +274,14 @@ builder.Services.AddOpenApi(options =>
         };
 
         // FIXED: Ensure the list exists before adding to it (Prevents the null-dereference warning)
-        document.SecurityRequirements ??= new List<OpenApiSecurityRequirement>();
-        document.SecurityRequirements.Add(requirement);
+        document?.SecurityRequirements ??= new List<OpenApiSecurityRequirement>();
+        document?.SecurityRequirements.Add(requirement);
 
 
         //  5d. Update Metadata for the Principal Engineer
-        document.Info.Title = "PAWSPALS: COMMAND CENTER API";
-        document.Info.Version = "v1.0.0";
-        document.Info.Description = "Hardened Geospatial & Concierge Infrastructure";   //  TODO:   Refactor:   consider renaming this
+        document?.Info.Title = "PAWSPALS: COMMAND CENTER API";
+        document?.Info.Version = "v1.0.0";
+        document?.Info.Description = "Hardened Geospatial & Concierge Infrastructure";   //  TODO:   Refactor:   consider renaming this
 
         return Task.CompletedTask;
     });
@@ -420,14 +420,14 @@ builder.Services.AddRefineryAI(builder.Configuration);
 
 //  TODO:   Feature:    Add Mock chatter service, register here or add Mock services to
 
-//  GEMINI FLAG: This doesn't work
+// This doesn't work
 // builder.Services.AddKernel()
 //     .AddPlugin<LearnedKnowledgePlugin>()
 //     .AddPlugin<MemoryPlugin>()
 //     .AddPlugin<TimePlugin>()
 //     .AddPlugin<WeatherPlugin>();
 
-//  GEMINI FLAG: But this does
+//  But this does
 var kernelBuilder = builder.Services.AddKernel();
 kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>();
 kernelBuilder.Plugins.AddFromType<MemoryPlugin>();

@@ -1,4 +1,4 @@
-using PawsPals.Server.MapDefaultEndpoints;
+using PawsPals.Server.Endpoints;
 
 namespace PawsPals.Server.Endpoints
 {
@@ -7,7 +7,9 @@ namespace PawsPals.Server.Endpoints
         public static void MapPawsPalsEndpoints(this IEndpointRouteBuilder app)
         {
             //  Register all endpoints in one file
-            app.MapAuthEndpoints();
+            AuthEndpoints.MapEndpoints(app);
+            Messagingendpoints.MapEndpoints(app);
+            ProfileEndpoints.MapEndpoints(app);
         }
     }
 }

@@ -6,11 +6,11 @@ using Refinery.Core.Interfaces;
 using Refinery.Core.Records;
 using Refinery.Core.Services;
 
-namespace PawsPals.Server.MapDefaultEndpoints
+namespace PawsPals.Server.Endpoints
 {
-    public static class AuthEndpoints
+    public class AuthEndpoints
     {
-        public static RouteGroupBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
+        public static void MapEndpoints(IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("api/auth");
 
@@ -18,7 +18,7 @@ namespace PawsPals.Server.MapDefaultEndpoints
             group.MapPost("/register", async (
                 [FromBody] RegisterRequest request,
                 IAuthService authService,
-                ILogger<AuthService> logger) =>
+                ILogger<AuthEndpoints> logger) =>
             {
                 try
                 {
@@ -118,8 +118,6 @@ namespace PawsPals.Server.MapDefaultEndpoints
                     return Results.Problem("A system error occurred during authentication.", statusCode: 500);
                 }
             });
-
-            return group;
         }
     }
 }

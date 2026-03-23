@@ -1,0 +1,63 @@
+using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Mvc;
+using Refinery.Core.DTOs;
+using Refinery.Core.Interfaces;
+using Refinery.Core.Services;
+
+namespace PawsPals.Server.Endpoints
+{
+    public class ProfileEndpoints
+    {
+        public static void MapEndpoints(IEndpointRouteBuilder app)
+        {
+            //  ..RequireAuthorization() here automatically enforces the JWT Bearer policy
+            var group = app.MapGroup("api/profile").RequireAuthorization();
+
+            group.MapGet("/", async (
+                ClaimsPrincipal user,
+                IUserProfileService profileService,
+                ILogger<ProfileEndpoints> logger) =>
+            {
+                try
+                {
+                    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+                    if (string.IsNullOrEmpty(userId))
+                        return Results.Unauthorized();
+
+                    var result = await profileService.GetProfileAsync(userId);
+                    return Results.Ok(result);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError("[REGISTRATION_ERROR]: {Message}", ex.Message);
+                    return Results.Problem("A system error occurred during registration.", statusCode: 500);
+                }
+            });
+
+            group.MapPut("/update", async (
+                [FromBody] UserProfileUpdateDto dto,
+                ClaimsPrincipal user,
+                IUserProfileService profileService,
+                ILogger<ProfileEndpoints> logger) => // You can inject loggers here if needed
+            {
+                try
+                {
+                    var userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? user.FindFirstValue("sub");
+                    if (string.IsNullOrEmpty(userId))
+                        return Results.Unauthorized();
+
+                    await profileService.UpdateProfileAsync(userId, dto);
+
+                    return Results.Ok(new { success = true });
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError("[REGISTRATION_ERROR]: {Message}", ex.Message);
+                    return Results.Problem("A system error occurred during registration.", statusCode: 500);
+                }
+            });
+
+        }
+    }
+}

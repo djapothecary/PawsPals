@@ -14,28 +14,6 @@ namespace PawsPals.Server.Endpoints
         {
             var group = app.MapGroup("api/auth");
 
-            // POST /register
-            group.MapPost("/register", async (
-                [FromBody] RegisterRequest request,
-                IAuthService authService,
-                ILogger<AuthEndpoints> logger) =>
-            {
-                try
-                {
-                    var response = await authService.RegisterAsync(request);
-                    if (!response.Success)
-                        //  Always return a clean DTO, never a system object
-                        return Results.BadRequest(new { message = response.Message });
-
-                    return Results.Ok(response);
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError("[AUTH_ERROR]: {Message}", ex.Message);
-                    return Results.Problem("A system error occurred during authentication.", statusCode: 500);
-                }
-            });
-
             //  POST /login
             group.MapPost("/login", async (
                 [FromBody] LoginRequest request,

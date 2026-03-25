@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Refinery.Core.DTOs;
 using Refinery.Core.Interfaces;
 using Refinery.Core.Services;
+using Refinery.Core.Utilities;
 
 namespace PawsPals.Server.Endpoints
 {
@@ -25,12 +26,12 @@ namespace PawsPals.Server.Endpoints
                     if (string.IsNullOrEmpty(userId))
                         return Results.Unauthorized();
 
-                    var result = await profileService.GetProfileAsync(userId);
+                    var result = await profileService.GetProfileByUserIdAsync(userId);
                     return Results.Ok(result);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError("[REGISTRATION_ERROR]: {Message}", ex.Message);
+                    logger.LogError("[PROFILE_ERROR]: {Message}", ex.Message);
                     return Results.Problem("A system error occurred during registration.", statusCode: 500);
                 }
             });
@@ -53,7 +54,7 @@ namespace PawsPals.Server.Endpoints
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError("[REGISTRATION_ERROR]: {Message}", ex.Message);
+                    logger.LogError("[PROFILE_ERROR]: {Message}", ex.Message);
                     return Results.Problem("A system error occurred during registration.", statusCode: 500);
                 }
             });

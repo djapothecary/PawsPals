@@ -10,6 +10,7 @@ namespace PawsPals.Server.Endpoints
             AuthEndpoints.MapEndpoints(app);
             Messagingendpoints.MapEndpoints(app);
             ProfileEndpoints.MapEndpoints(app);
+            RegistrationEndpoints.MapEndpoints(app);
         }
     }
 }

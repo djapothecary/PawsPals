@@ -1,10 +1,6 @@
-using System.Net;
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
-using Refinery.Core.DTOs;
 using Refinery.Core.Interfaces;
 using Refinery.Core.Records;
-using Refinery.Core.Services;
 
 namespace PawsPals.Server.Endpoints
 {

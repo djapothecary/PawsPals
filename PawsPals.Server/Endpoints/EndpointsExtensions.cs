@@ -1,5 +1,3 @@
-using PawsPals.Server.Endpoints;
-
 namespace PawsPals.Server.Endpoints
 {
     public static class EndpointsExtensions
@@ -11,6 +9,7 @@ namespace PawsPals.Server.Endpoints
             Messagingendpoints.MapEndpoints(app);
             ProfileEndpoints.MapEndpoints(app);
             RegistrationEndpoints.MapEndpoints(app);
+            UserProfileUpdateEndpoints.MapEndpoints(app);
         }
     }
 }

@@ -36,24 +36,6 @@ namespace PawsPals.Server.Endpoints
                 }
             });
 
-            //  POST /update
-            group.MapPost("/update", async (
-                [FromBody] UserProfileUpdateDto userProfile,
-                IAuthService authService,
-                ILogger<AuthService> logger) =>
-            {
-                try
-                {
-                    //  TODO:   Refactor:   fully implement update endpoint
-                    return Results.Ok();
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError("[AUTH_ERROR]: {Message}", ex.Message);
-                    return Results.Problem("A system error occurred during authentication.", statusCode: 500);
-                }
-            });
-
             //  POST /refresh
             group.MapPost("/refresh", async (
                 [FromBody] TokenRequest request,

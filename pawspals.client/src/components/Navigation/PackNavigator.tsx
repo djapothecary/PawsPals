@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { Theme } from "@mui/material/styles";
 import {
   Box, Drawer, List, ListItem, ListItemButton,
   ListItemIcon, ListItemText, IconButton, Typography, useTheme
@@ -17,7 +18,7 @@ import {
   LogOut
 } from "lucide-react";
 
-const StyledDrawer = styled(Drawer)<{ open: boolean; colors: any }>`
+const StyledDrawer = styled(Drawer)<{ open: boolean; colors: any; theme: Theme }>`
   width: ${props => (props.open ? "260px" : "80px")};
   flex-shrink: 0;
   transition: width 0.3s ease;
@@ -47,7 +48,7 @@ const PackNavigator: React.FC = () => {
   ];
 
   return (
-    <StyledDrawer variant="permanent" open={open} colors={colors}>
+    <StyledDrawer variant="permanent" open={open} colors={colors} theme={theme}>
       {/* HEADER */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: open ? 'space-between' : 'center', p: 3 }}>
         {open && (

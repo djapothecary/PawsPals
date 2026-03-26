@@ -328,9 +328,10 @@ builder.Services.AddCors(options =>
             "https://localhost:7241",
             "http://localhost:5140",
             "http://localhost:5140",
-            "tcp://localhost:g4838",
+            "tcp://localhost:64838",
             "tcp://localhost:64840",
-            "http://localhost:5173"    //  local Viteis URL is currently "camped" and may be available
+            "http://localhost:5173",   //  local Vite's URL is currently "camped" and may be available
+            "http://localhost:7241"
         )
         .AllowAnyHeader()
         .AllowAnyMethod()

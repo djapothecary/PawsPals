@@ -33,6 +33,9 @@ namespace PawsPals.Infrastructure.Data
         public PawsPalsDbContext(DbContextOptions<PawsPalsDbContext> options) : base((DbContextOptions)options)
         { }
 
+        protected PawsPalsDbContext(DbContextOptions options) : base(options)
+        { }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             //  1.  Let the Refinery define it's core rules first
@@ -48,11 +51,14 @@ namespace PawsPals.Infrastructure.Data
                     entity.HasOne<User>()
                         .WithMany()
                         .HasForeignKey(p => p.RefineryUserId)
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.ClientCascade);
                 });
 
                 builder.Entity<HydrantMark>(entity =>
                 {
+                    entity.HasKey(h => h.Id);
+                    entity.Property(h => h.Id).HasMaxLength(128);
+
                     entity.Property(entity => entity.Coordinates).HasColumnType("geography");
                     //  TODO:   Refactor: to resolve .IsSpatial() indexing
                     // Inside your future migration file:
@@ -65,6 +71,9 @@ namespace PawsPals.Infrastructure.Data
 
                 builder.Entity<LostAndFoundReport>(entity =>
                 {
+                    entity.HasKey(h => h.Id);
+                    entity.Property(h => h.Id).HasMaxLength(128);
+
                     entity.HasKey(e => e.Id);
 
                     // 1. Spatial Telemetry (Remains the same)
@@ -84,14 +93,14 @@ namespace PawsPals.Infrastructure.Data
                         .WithMany()
                         .HasForeignKey(e => e.ReporterUserId) // Fixed the 'w' typo here
                         .IsRequired(false)
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     // 3. The link to the Paws Dossier
                     entity.HasOne(e => e.Pet)
                         .WithMany()
                         .HasForeignKey(e => e.PetProfileId)
                         .IsRequired(false)
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.ClientCascade);
 
                 });
             }

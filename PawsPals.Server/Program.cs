@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.StackExchangeRedis;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.VectorData;
@@ -79,7 +80,9 @@ builder.Services.AddDbContext<PawsPalsDbContext>(options =>
 
             //  Resilience: Auto-retry on transient failures (Microsoft best practice)
             x.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
-        });
+        })
+        .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
+
 
         logger.LogInformation($"Database Provider: SQL SERVER ({(builder.Environment.IsDevelopment() ? "Dev" : "Prod")})");
     }
@@ -230,8 +233,8 @@ builder.Services.AddRefineryCore();
 
 builder.Services.AddAuthorizationBuilder()
     .SetDefaultPolicy(new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
-        .RequireAuthenticatedUser()
-        .Build());
+    .RequireAuthenticatedUser()
+    .Build());
 
 builder.Services.AddHealthChecks();
 

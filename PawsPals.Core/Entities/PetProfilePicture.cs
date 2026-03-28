@@ -1,4 +1,5 @@
 using Refinery.Core.Entities;
+using Refinery.Core.Enums;
 
 namespace PawsPals.Core.Entities
 {

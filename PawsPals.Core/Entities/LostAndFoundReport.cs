@@ -1,10 +1,9 @@
 using NetTopologySuite.Geometries;
 using PawsPals.Core.Enums;
-using Location = Refinery.Core.Entities.Location;
 
 namespace PawsPals.Core.Entities
 {
-    public class LostAndFoundReport : Location
+    public class LostAndFoundReport
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
 

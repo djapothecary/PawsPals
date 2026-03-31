@@ -88,6 +88,10 @@ builder.Services.AddDbContext<PawsPalsDbContext>(options =>
     }
 });
 
+//  Database Dependicy Injection Forwarding - allows us to inject the concrete PawsPalsDbContext where Refinery's services expect the abstract RefineryDbContext
+builder.Services.AddScoped<RefineryDbContext>(provider => provider.GetRequiredService<PawsPalsDbContext>());
+
+
 //  --- 3.  REGISTER IDENTITY (Required for UserManager<User>)  ---
 
 //  Add SignalR backplane and Redis Output Cache
@@ -417,23 +421,15 @@ builder.Services.AddSingleton(sp =>
 });
 
 //  add remaining services from RefineryServiceExtensions
-builder.Services.AddRefineryDiscovery(builder.Configuration);
+builder.Services.AddRefineryRepositories();
+// builder.Services.AddRefineryDiscovery(builder.Configuration);
 builder.Services.AddRefineryIntels();
 builder.Services.AddRefineryFinancials();
-builder.Services.AddRefineryAI(builder.Configuration);
+builder.Services.AddRefineryAI(builder.Configuration); //    debugging circular reference
 
 //  TODO:   Feature:    Add Mock chatter service, register here or add Mock services to
-
-// This doesn't work
-// builder.Services.AddKernel()
-//     .AddPlugin<LearnedKnowledgePlugin>()
-//     .AddPlugin<MemoryPlugin>()
-//     .AddPlugin<TimePlugin>()
-//     .AddPlugin<WeatherPlugin>();
-
-//  But this does
 var kernelBuilder = builder.Services.AddKernel();
-kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>();
+kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>(); //    debugging circular reference
 kernelBuilder.Plugins.AddFromType<MemoryPlugin>();
 kernelBuilder.Plugins.AddFromType<TimePlugin>();
 kernelBuilder.Plugins.AddFromType<WeatherPlugin>();

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import plugin from '@vitejs/plugin-react';
-import  fs from 'fs';
+import fs from 'fs';
 import path from 'path';
 import child_process from 'child_process';
 import { env } from 'process';
@@ -12,7 +12,6 @@ const baseFolder =
     : `${env.HOME}/.aspnet/https`;
 
 console.log('Base Folder is: ' + baseFolder);
-console.log('Env VITE_API_URL: ' + env.VITE_API_URL);
 
 const certificateName = "pawspals.client";
 const certFilePath = path.join(baseFolder, `${certificateName}.pem`);
@@ -22,30 +21,38 @@ if (!fs.existsSync(baseFolder)) {
   fs.mkdirSync(baseFolder, { recursive: true });
 }
 
-//  TODO: Fix certificate creation/issue
-// if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
-//   if (0 !== child_process.spawnSync('aspire', [
-//       'dev-certs',
-//       'https',
-//       '--export-path',
-//       certFilePath,
-//       '--format',
-//       'Pem',
-//       '--no-password',
-//   ], { stdio: 'inherit', }).status) {
-//         throw new Error("Could not create certificate.");
-//   }
-// }
+// ARCHITECT'S FIX: Use the 'dotnet' CLI, not 'aspire', to generate the dev certs
+if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
+  console.log('Generating local HTTPS certs with dotnet dev-certs...');
+  const result = child_process.spawnSync('dotnet',[
+      'dev-certs',
+      'https',
+      '--export-path',
+      certFilePath,
+      '--format',
+      'Pem',
+      '--no-password',
+  ], { stdio: 'inherit' });
 
-const target = env.VITE_API_URL ?? env.services__apiservice__http__0 ?? 'http://localhost:7241';
+  if (result.status !== 0) {
+        throw new Error("Could not create certificate. Ensure 'dotnet' is in your PATH.");
+  }
+}
+
+// ASPIRE RESOLUTION:
+// Aspire passes the backend URL via environment variables.
+// Change 'pawspalsserver' to whatever you named the backend project in your AppHost.
+const target = env.VITE_API_URL
+    ?? env.services__pawspalsserver__https__0
+    ?? env.services__pawspalsserver__http__0
+    ?? 'https://localhost:7241';
+
 console.log('Target is: ' + target);
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [plugin()],
     resolve: {
         alias: {
-            // This ensures '@' consistently maps to 'src' for both Vite and the Debugger
             '@': fileURLToPath(new URL('./src', import.meta.url))
         }
     },
@@ -54,25 +61,21 @@ export default defineConfig({
     },
     server: {
         proxy: {
+            // Forward any API calls directly to the .NET backend
             '/api': {
                 target: target,
-                changeOrigin: true, // VITAL: Makes the backend think the request came from its own port
-                secure: false,      // Essential for self-signed certs
-                // ARCHITECT'S ADDITION: Ensure the Authorization header is explicitly allowed
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                configure: (proxy, _options) => {
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                    proxy.on('proxyReq', (proxyReq, req, _res) => {
-                        // This ensures the Bearer token isn't dropped during the hop
+                changeOrigin: true,
+                secure: false, // Bypass cert validation for local dev
+                configure: (proxy) => {
+                    proxy.on('proxyReq', (proxyReq, req) => {
+                        // Ensures Bearer token isn't dropped during the proxy hop
                         if (req.headers.authorization) {
                             proxyReq.setHeader('Authorization', req.headers.authorization);
                         }
                     });
-                },
-                //withCredentials: true, // TODO: this is throwing an error
-                // rewrite: (path) => path.replace(/^\/api/, ''),
-
+                }
             },
+            // Forward SignalR WebSocket connections
             '/hubs': {
                 target: target,
                 ws: true,
@@ -81,23 +84,15 @@ export default defineConfig({
             }
         },
         fs: {
-        // Allows Vite to serve files from the workspace root (needed for some source maps)
-        allow: ['..']
-        },
-        // ARCHITECT'S FIX: Ensure HMR uses the correct port for the debugger
-        hmr: {
-            protocol: 'wss',
-            host: 'localhost',
-            port: 58480 // Match the port the browser is actually seeing
+            allow: ['..']
         },
         port: process.env.PORT ? parseInt(process.env.PORT) : 5173,
-        // port: process.env.PORT ? parseInt(process.env.PORT) : 7241,
         strictPort: false,
         host: true,
-        // // Ensure https is only used if you have the certs active
+        // Bind the generated PEM certs to the Vite dev server
         https: (fs.existsSync(keyFilePath) && fs.existsSync(certFilePath)) ? {
             key: fs.readFileSync(keyFilePath),
             cert: fs.readFileSync(certFilePath),
         } : undefined
     }
-})
+});

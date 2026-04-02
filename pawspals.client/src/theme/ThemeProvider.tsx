@@ -13,6 +13,7 @@ declare module '@mui/material/styles' {
             mint: { [key: number]: string; };
             brown: { [key: number]: string; };
             silver: string;
+            brandAccent: string;
         };
     }
     interface ThemeOptions {
@@ -22,6 +23,7 @@ declare module '@mui/material/styles' {
             mint?: { [key: number]: string; };
             brown?: { [key: number]: string; };
             silver?: string;
+            brandAccent?: string;
         };
     }
 }
@@ -79,6 +81,9 @@ export const AppThemeProvider: React.FC<Props> = ({ children }) => {
         mint: { 500: "#bffce6" },
         brown: colors.brown,
         silver: colors.silver,
+        brandAccent: mode === 'dark'
+          ? "#bffce6" // Mint accent in dark mode
+          : (isMint ? colors.brown[700] : colors.secondary[500]), // Brown accent in mint, secondary accent in light
       },
       typography: {
         fontFamily: '"Playfair Display", serif',
@@ -93,6 +98,29 @@ export const AppThemeProvider: React.FC<Props> = ({ children }) => {
         },
       },
       // ... components overrides
+      components: {
+        MuiTab: {
+          styleOverrides: {
+            root: {
+              // Default state for all tabs
+              color: colors.silver[100],
+              fontWeight: 'bold',
+              // Selected state for all tabs
+              '&.Mui-selected': {
+                color: mode === 'dark' ? colors.mint[500] : (isMint ? colors.brown[700] : colors.secondary[500]),
+              },
+            },
+          },
+        },
+        MuiTabs: {
+          styleOverrides: {
+            indicator: {
+              // The little underline bar below the active tab
+              backgroundColor: mode === 'dark' ? colors.mint[500] : (isMint ? colors.brown[700] : colors.secondary[500]),
+            }
+          }
+        }
+      }
     });
   }, [mode]);
 

@@ -10,6 +10,7 @@ import { GlobalStyles } from './theme/GlobalStyles';
 // Navigation Components
 import TopNav from './components/Navigation/TopNav';
 import PackNavigator from './components/Navigation/PackNavigator';
+import AuthPage from './scenes/login/AuthPage';
 
 /**
  * Placeholder for the Dashboard Scene
@@ -105,6 +106,7 @@ const App: React.FC = () => {
                 <Routes>
                   {/* Default Route handles visual validation */}
                   <Route path="/" element={<WelcomeHUD />} />
+                  <Route path="/login" element={<AuthPage />} />
 
                   {/* Future Routes (e.g., /map, /bella, /auth) will be added here */}
                 </Routes>

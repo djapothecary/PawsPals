@@ -45,6 +45,7 @@ const PackNavigator: React.FC = () => {
     { title: "Nearby Pals", to: "/pals", icon: <Map size={22} />, section: "TELEMETRY" },
     { title: "Secure Comms", to: "/chat", icon: <MessageSquare size={22} />, section: "TELEMETRY" },
     { title: "Safety Audit", to: "/safety", icon: <ShieldCheck size={22} />, section: "ACCOUNT" },
+    { title: "Login", to: "/login", icon: <LogOut size={22} />, section: "ACCOUNT" },
   ];
 
   return (

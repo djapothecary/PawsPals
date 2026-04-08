@@ -13,7 +13,8 @@ var backend = builder.AddProject<Projects.PawsPals_Server>("pawspals-server")
 
 builder.AddNpmApp("pawspalsfrontend", "../pawspals.client", "dev")
         .WithReference(backend)
-        .WithHttpEndpoint(port: 58480, env: "PORT")
+        // .WithHttpEndpoint(port: 58480, env: "PORT")
+        .WithHttpEndpoint(port: 62410, env: "PORT")
         .WithExternalHttpEndpoints()
         .WithEnvironment("VITE_API_URL", backend.GetEndpoint("http"));
 

@@ -29,7 +29,6 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
                 alignItems: "stretch",
             }}
         >
-
             <TextField
                 fullWidth
                 label="Username"

@@ -64,7 +64,9 @@ const AuthPage: React.FC = () => {
                 console.log("Authentication successful. Tokens stored securely.");
 
                 //  4.  Navigate to the Dashboard
-                navigate('/dashboard');
+                // navigate('/dashboard');
+                //  goto ProfilePage for testing
+                navigate('/profile');
             } else {
                 setError("PawsPals says: " + (data.message || "Authentication failed. Please try again."));
             }
@@ -78,12 +80,13 @@ const AuthPage: React.FC = () => {
 
     return (
         <Box
-            position="relative"
             display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="80vh"
-        >
+            height="auto"
+            //width="auto"
+            //maxWidth="100%"
+            overflow="hidden"
+            sx={{ backgroundColor: (theme) => theme.palette.background.default }}
+            >
             <GlassOverlay sx={{ p: 4 }}>
             <WalkingPaws />
                 <Box
@@ -152,7 +155,8 @@ const AuthPage: React.FC = () => {
                                 color: theme.customColors.brandAccent,
                                 fontWeight: 800,
                                 '&:hover': {
-                                    bgcolor: theme.customColors.brandAccent,
+                                    bgcolor: theme.customColors.primary[500],
+                                    color: theme.customColors.secondary[100]
                                 },
                                 bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                                 backdropFilter: 'blur(10px)',     // The magic blur effect
@@ -171,7 +175,8 @@ const AuthPage: React.FC = () => {
                                 color: theme.customColors.brandAccent,
                                 fontWeight: 800,
                                 '&:hover': {
-                                    bgcolor: theme.customColors.brandAccent,
+                                    bgcolor: theme.customColors.primary[500],
+                                    color: theme.customColors.secondary[100]
                                 },
                                 bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                                 backdropFilter: 'blur(10px)',     // The magic blur effect

@@ -45,7 +45,7 @@ if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
 const target = env.VITE_API_URL
     ?? env.services__pawspalsserver__https__0
     ?? env.services__pawspalsserver__http__0
-    ?? 'https://localhost:7241';
+    ?? 'http://localhost:7241';
 
 console.log('Target is: ' + target);
 
@@ -86,6 +86,13 @@ export default defineConfig({
         fs: {
             allow: ['..']
         },
+        // ARCHITECT'S FIX: Ensure HMR uses the correct port for the debugger
+        // hmr: {
+        //     protocol: 'wss',
+        //     host: 'localhost',
+        //     port: 62410, // Match the port the browser is actually seeing
+        //     // port: 58480 // Match the port the browser is actually seeing
+        // },
         port: process.env.PORT ? parseInt(process.env.PORT) : 5173,
         strictPort: false,
         host: true,

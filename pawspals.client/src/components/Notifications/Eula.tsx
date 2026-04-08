@@ -53,7 +53,7 @@ interface EulaModalProps {
 const EulaModal: React.FC<EulaModalProps> = ({ open, onClose, onAccept }) => {
     const theme = useTheme();
     const colors = theme.customColors;
-    const [accepted, setAccepted] = useState(false);
+    const [eulaAccepted, setEulaAccepted] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
 
     const handleCheckBoxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -63,7 +63,7 @@ const EulaModal: React.FC<EulaModalProps> = ({ open, onClose, onAccept }) => {
             //  2. Close the Modal
             onClose();
         }
-        setAccepted(e.target.checked);
+        setEulaAccepted(e.target.checked);
     }
 
     return(

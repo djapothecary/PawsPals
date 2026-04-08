@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-    Box,
     TextField,
     Button,
     Typography,
     Checkbox,
     FormControlLabel,
     Divider,
+    Stack,
     useTheme } from '@mui/material';
 import Eula from '../Notifications/Eula';
 
@@ -15,8 +15,8 @@ export interface RegisterPayload {
     username: string;
     password: string;
     confirmPassword: string;
-    isPremiumInterested: boolean;
-    acceptedEula: boolean;
+    isPremiumMember: boolean;
+    eulaAccepted: boolean;
 }
 
 interface RegisterSectionProps {
@@ -37,8 +37,8 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
         username: "",
         password: "",
         confirmPassword: "",
-        isPremiumInterested: false, // I think I want a better/different name for this
-        acceptedEula: false
+        isPremiumMember: false, // I think I want a better/different name for this
+        eulaAccepted: false
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,12 +49,19 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
         }));
     };
 
-    const handleEulaAccepance = (isAccepted: boolean) => {
-        setFormData(prev => ({ ...prev, acceptedEula: isAccepted }));
+    const handleEulaAcceptance = (isAccepted: boolean) => {
+        setFormData(prev => ({ ...prev, eulaAccepted: isAccepted }));
     };
 
     return (
-        <Box display="flex" flexDirection="column" gap={2.5}>
+        <Stack
+            direction="column"
+            spacing={3}
+            sx={{
+                justifyContent: "space-around",
+                alignItems: "stretch",
+            }}
+        >
             <TextField
                 fullWidth
                 label="Email"
@@ -120,9 +127,9 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
             <FormControlLabel
                 control={
                     <Checkbox
-                        name="isPremiumInterested"
+                        name="isPremiumMember"
                         color="secondary"
-                        checked={formData.isPremiumInterested}
+                        checked={formData.isPremiumMember}
                         onChange={handleChange}
                     />
                 }
@@ -157,17 +164,16 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                     fontWeight: 800,
                     '&:hover': {
                         bgcolor: colors.secondary[400]},
-                    color: formData.acceptedEula ? theme.customColors.brandAccent : theme.customColors.brandAccent[300],
-                    cursor: formData.acceptedEula ? 'pointer' : 'not-allowed'
+                    color: formData.eulaAccepted ? theme.customColors.brandAccent : theme.customColors.brandAccent[300]
                     }}
             >
-                {formData.acceptedEula ? (isLoading ? 'Registering...' : 'Register') : 'Accept EULA to Register'}
+                {formData.eulaAccepted ? (isLoading ? 'Registering...' : 'Accepted') : 'Accept EULA to Register'}
             </Button>
 
             <Eula
                 open={open}
                 onClose={() => setOpen(false)}
-                onAccept={handleEulaAccepance} colors={{
+                onAccept={handleEulaAcceptance} colors={{
                     primary: {},
                     secondary: {}
                 }}
@@ -185,7 +191,7 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 fullWidth
                 size="large"
                 onClick={() => onAuth(formData)}
-                disabled={isLoading || !formData.acceptedEula}
+                disabled={isLoading || !formData.eulaAccepted}
                 sx={{
                     py: 1.5,
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
@@ -195,13 +201,13 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                     fontWeight: 800,
                     '&:hover': {
                         bgcolor: colors.secondary[400]},
-                    color: formData.acceptedEula ? theme.customColors.brandAccent : theme.customColors.brandAccent[300],
-                    cursor: formData.acceptedEula ? 'pointer' : 'not-allowed'
+                    color: formData.eulaAccepted ? theme.customColors.brandAccent : theme.customColors.brandAccent[300],
+                    cursor: formData.eulaAccepted ? 'pointer' : 'not-allowed'
                     }}
             >
                 {isLoading ? 'Registering...' : 'Register'}
             </Button>
-        </Box>
+        </Stack>
     )
 }
 

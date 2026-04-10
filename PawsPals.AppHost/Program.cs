@@ -6,7 +6,10 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var redis = builder.AddRedis("redis-cache");
 
+var ollama = builder.AddExternalService("OllamaEndpoint", "http://localhost:11434");
+
 var backend = builder.AddProject<Projects.PawsPals_Server>("pawspals-server")
+                .WithReference(ollama)
                 .WithReference(redis)   //      injects connection strings automatically
                 .WithDaprSidecar()
                 .WithExternalHttpEndpoints();

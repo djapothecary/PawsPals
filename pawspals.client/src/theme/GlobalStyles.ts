@@ -1,26 +1,48 @@
 import { createGlobalStyle } from 'styled-components';
-// We no longer need the explicit 'Theme' import here for the generic
+import type { Theme } from '@mui/material/styles';
 
-// ARCHITECT'S FIX: Remove the <{ theme: Theme }> generic.
-// Styled-components now knows 'theme' is available via the d.ts file.
-export const GlobalStyles = createGlobalStyle`
+export const GlobalStyles = createGlobalStyle<{ theme: Theme }>`
   body {
     transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .paws-panel {
-    /* ARCHITECT'S FIX: Use a darker, more opaque glass for the Mint background */
     background: ${props => {
-      const isMint = props.theme.customColors.primary[500] === "#6effac";
-      const mode = isMint ? 'light' : 'light'; // Fallback logic or use a theme property if available
+      const isMint = (props.theme as Theme).customColors.primary[500] === "#6effac";
       if (isMint) return 'rgba(255, 255, 255, 0.4)';
-      return mode === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(20, 26, 24, 0.8)';
+      return (props.theme as Theme).palette.mode === 'light'
+        ? 'rgba(255, 255, 255, 0.7)'
+        : 'rgba(20, 26, 24, 0.8)';
     }};
     backdrop-filter: blur(16px);
-    border: 1px solid ${props => (props.theme as any).customColors.silver}88; // 88 = 50% opacity hex
+    border: 1px solid ${props => (props.theme as Theme).customColors.silver}88;
     border-radius: 16px;
-    box-shadow: ${props => (props.theme as any).customColors.primary[500] === "#6effac"
+    box-shadow: ${props => (props.theme as Theme).customColors.primary[500] === "#6effac"
       ? '0 8px 32px rgba(27, 107, 65, 0.2)'
       : '0 8px 32px rgba(0, 0, 0, 0.1)'};
+  }
+
+  /* Enhanced depth effects */
+  .paws-panel {
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        ${props => (props.theme as Theme).customColors.primary[500]}20,
+        ${props => (props.theme as Theme).customColors.secondary[500]}20
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.5;
+    }
   }
 `;

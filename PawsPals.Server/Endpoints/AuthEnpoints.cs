@@ -18,7 +18,7 @@ namespace PawsPals.Server.Endpoints
             group.MapPost("/login", async (
                 [FromBody] LoginRequest request,
                 IAuthService authService,
-                ILogger<AuthService> logger) =>
+                ILogger<AuthEndpoints> logger) =>
             {
                 try
                 {

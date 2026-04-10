@@ -6,6 +6,7 @@ namespace PawsPals.Server.Endpoints
         {
             //  Register all endpoints in one file
             AuthEndpoints.MapEndpoints(app);
+            ChatEndpoints.MapEndpoints(app);
             Messagingendpoints.MapEndpoints(app);
             ProfileEndpoints.MapEndpoints(app);
             RegistrationEndpoints.MapEndpoints(app);

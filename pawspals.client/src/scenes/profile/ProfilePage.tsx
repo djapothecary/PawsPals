@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Box, Divider, Typography, TextField, Button, Avatar, Stepper, Step,
@@ -21,6 +21,8 @@ import { GlassOverlay } from '../../components/Widgets/GlassOverlay';
 import { usePawsPalsHUD } from '../../context/PawsPalsHUDContext';
 import styled from 'styled-components';
 import WalkingPaws from '../../components/Widgets/WalkingPaws';
+import UserSection from '../../components/Profile/UserSection';
+import PetSection from '../../components/Profile/PetSection';
 
 interface SectionHeaderProps {
     colors: any;
@@ -75,15 +77,7 @@ const ProfilePage: React.FC = () => {
     //  Verify that the entities and DTOs are created to handle this
     const { notify } = usePawsPalsHUD();
 
-    const {
-        register,
-        handleSubmit,
-        setValue,
-        watch,
-        trigger,
-        formState: { errors },
-        reset
-    } = useForm<FormSchemaType>({
+    const methods = useForm<FormSchemaType>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             firstName: "",
@@ -93,8 +87,6 @@ const ProfilePage: React.FC = () => {
             bio: "",
             profileImageBase64: "",
             imageMimeType: "",
-            //  added additioanl properties for pets
-            //ownerUserName: "", // set in the backend
             petName: "",
             animalType: "",
             breed: "",
@@ -102,10 +94,10 @@ const ProfilePage: React.FC = () => {
             petBio: "",
             petProfileImageBase64: "",
             petImageMimeType: ""
-            //  may need more properties
         }
     });
 
+    const { handleSubmit, setValue, watch, trigger, reset } = methods;
     const watchedFirstName = watch("firstName");
     const watchedPetName = watch("petName");
     const watchedPetBio = watch("petBio");
@@ -203,332 +195,13 @@ const ProfilePage: React.FC = () => {
             }
         };
         fetchProfile();
-    }, []);
+    }, [reset]);
 
     //  TODO:   Feature:    create enums for animal types, breeds, etc and load them here
     //  use if/else logic: if dog then show breed (add "heinz 57" breed for a mix breed)
     //  if not dog, allow breed to be a text field for user data entry
 
-    //  TODO:   Consider breaking each "step section" into components so that this "scene" isn't so massively long
-
-    //  --- USER SECTION ---
-    const UserSection = (
-        <Box
-            display="flex"
-            height="auto"
-            //width="auto"
-            //maxWidth="100%"
-            overflow="hidden"
-            sx={{ backgroundColor: (theme) => theme.palette.background.default }}
-            >
-            <GlassOverlay>
-                <WalkingPaws />
-                <Box position="relative" display="inline-flex" sx={{ pb: '16px'}}>
-                    <Avatar
-                        src={typeof profileImage === 'string' ? profileImage : undefined}
-                        sx={{
-                            width: 100,
-                            height: 100,
-                            border: `2px solid ${theme.customColors.brandAccent}`
-                        }}
-                    />
-                    <IconButton
-                        color="secondary"
-                        component="label"
-                        sx={{
-                            position: 'absolute',
-                            bottom: 0,
-                            right: 0,
-                            bgcolor: theme.customColors.brandAccent
-                        }}>
-                            <input
-                                hidden
-                                accept="image/*"
-                                type="file"
-                                onChange={handleImageChange}
-                            />
-                        <Camera />
-                    </IconButton>
-                </Box>
-                <Divider sx={{ m: 2, '&::before, &::after': { borderColor: colors.primary[700] } }}>
-                    <Typography
-                        variant="caption"
-                        color={colors.silver[100]}>
-                            User Profile
-                    </Typography>
-                </Divider>
-                <Stack
-                    direction="column"
-                    spacing={3}
-                    bgcolor="rgba(164, 164, 164, 0.2)"
-                    sx={{
-                        justifyContent: "space-around",
-                        alignItems: "stretch",
-                        backdropFilter: 'blur(10px)',
-                    }}
-                >
-                    <TextField
-                        fullWidth
-                        label="First Name"
-                        variant="filled"
-                        {...register("firstName")}
-                        error={!!errors.firstName}
-                        helperText={errors.firstName?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Last Name"
-                        variant="filled"
-                        {...register("lastName")}
-                        error={!!errors.lastName}
-                        helperText={errors.lastName?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Date of Birth"
-                        type="date"
-                        variant="filled"
-                        {...register("dateOfBirth")}
-                        error={!!errors.dateOfBirth}
-                        helperText={errors.dateOfBirth?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Zip Code"
-                        variant="filled"
-                        {...register("zipCode")}
-                        error={!!errors.zipCode}
-                        helperText={errors.zipCode?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="User Bio"
-                        multiline
-                        rows={2}
-                        variant="filled"
-                        {...register("bio")}
-                        error={!!errors.bio}
-                        helperText={errors.bio?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                </Stack>
-            </GlassOverlay>
-        </Box>
-    )
-
-    //  --- PET SECTION ---
-    const PetSection = (
-        <Box
-            display="flex"
-            height="auto"
-            //width="auto"
-            //maxWidth="100%"
-            overflow="hidden"
-            sx={{ backgroundColor: (theme) => theme.palette.background.default }}
-            >
-            <GlassOverlay>
-                <WalkingPaws />
-                <Box position="relative" display="inline-flex" sx={{ pb: '16px'}}>
-                    <Avatar
-                        src={typeof petProfileImage === 'string' ? petProfileImage : undefined}
-                        sx={{
-                            width: 100,
-                            height: 100,
-                            border: `2px solid ${theme.customColors.brandAccent}`
-                        }}
-                    />
-                    <IconButton
-                        color="secondary"
-                        component="label"
-                        sx={{
-                            position: 'absolute',
-                            bottom: 0,
-                            right: 0,
-                            bgcolor: theme.customColors.brandAccent
-                        }}>
-                            <input
-                                hidden
-                                accept="image/*"
-                                type="file"
-                                onChange={handlePetImageChange}
-                            />
-                        <Camera />
-                    </IconButton>
-                </Box>
-                <Divider sx={{ m: 2, '&::before, &::after': { borderColor: colors.primary[700] } }}>
-                    <Typography
-                        variant="caption"
-                        color={colors.silver[100]}>
-                            Pet Profile
-                    </Typography>
-                </Divider>
-                <Stack
-                    direction="column"
-                    spacing={3}
-                    bgcolor="rgba(164, 164, 164, 0.2)"
-                    sx={{
-                        justifyContent: "space-around",
-                        alignItems: "stretch",
-                        backdropFilter: 'blur(10px)',
-                    }}
-                >
-                    <TextField
-                        fullWidth
-                        label="Pet Name"
-                        variant="filled"
-                        {...register("petName")}
-                        error={!!errors.petName}
-                        helperText={errors.petName?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Animal Type"
-                        variant="filled"
-                        {...register("animalType")}
-                        error={!!errors.animalType}
-                        helperText={errors.animalType?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Breed"
-                        variant="filled"
-                        {...register("breed")}
-                        error={!!errors.breed}
-                        helperText={errors.breed?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Age"
-                        variant="filled"
-                        {...register("age")}
-                        error={!!errors.age}
-                        helperText={errors.age?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                    <TextField
-                        fullWidth
-                        label="Pet Bio"
-                        multiline
-                        rows={2}
-                        variant="filled"
-                        {...register("petBio")}
-                        error={!!errors.petBio}
-                        helperText={errors.petBio?.message}
-                        sx={{
-                            color: theme.customColors.brandAccent,
-                            '&:hover': {
-                                bgcolor: theme.customColors.primary[500],
-                                color: theme.customColors.secondary[100]
-                            },
-                            bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                            backdropFilter: 'blur(10px)',     // The magic blur effect
-                            //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                            boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                        }}
-                    />
-                </Stack>
-            </GlassOverlay>
-        </Box>
-    )
-
-    const steps = ['UserSection', 'PetSection'];
+    const steps = ['User Profile', 'Pet Profile'];
 
     return (
         <Box mx="auto" pb={10}>
@@ -539,20 +212,20 @@ const ProfilePage: React.FC = () => {
                         fontWeight="bold"
                         color={theme.customColors.brandAccent}
                         sx={{
-                        p: 1.5,
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
-                        border: '1px solid transparent',
-                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
-                        '&:hover': {
-                            bgcolor: 'rgba(164, 164, 164, 0.2)',
-                            backdropFilter: 'blur(8px)',
-                            borderColor: theme.customColors.brandAccent,
-                            boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
-                            transform: 'translateY(-2px)' // Physically moves the button up!
-                        }
-                    }}
+                            p: 1.5,
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                            border: '1px solid transparent',
+                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
+                            '&:hover': {
+                                bgcolor: 'rgba(164, 164, 164, 0.2)',
+                                backdropFilter: 'blur(8px)',
+                                borderColor: theme.customColors.brandAccent,
+                                boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                                transform: 'translateY(-2px)' // Physically moves the button up!
+                            }
+                        }}
                     >
                         User Profile
                     </Typography>
@@ -560,12 +233,12 @@ const ProfilePage: React.FC = () => {
                         variant="caption"
                         color={theme.customColors.brandAccent}
                         sx={{
-                        p: 1.5,
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
-                        border: '1px solid transparent',
-                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
+                            p: 1.5,
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                            border: '1px solid transparent',
+                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
                         '&:hover': {
                             bgcolor: 'rgba(164, 164, 164, 0.2)',
                             backdropFilter: 'blur(8px)',
@@ -608,8 +281,20 @@ const ProfilePage: React.FC = () => {
                     </Stepper>
 
                     <Box minHeight="280px">
-                        {activeStep === 0 && UserSection}
-                        {activeStep === 1 && PetSection}
+                        <FormProvider {...methods}>
+                                {activeStep === 0 && (
+                                    <UserSection
+                                        profileImage={profileImage}
+                                        onImageChange={handleImageChange}
+                                    />
+                                )}
+                                {activeStep === 1 && (
+                                    <PetSection
+                                        petProfileImage={petProfileImage}
+                                        onImageChange={handlePetImageChange}
+                                    />
+                                )}
+                            </FormProvider>
                     </Box>
 
                     <Box

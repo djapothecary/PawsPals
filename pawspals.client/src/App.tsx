@@ -17,6 +17,7 @@ import PackNavigator from './components/Navigation/PackNavigator';
 import AuthPage from './scenes/login/AuthPage';
 import ProfilePage from './scenes/profile/ProfilePage';
 import PawsPalsChatPage from './scenes/chat/PawsPalsChatPage';
+import WalkingPaws from './components/Widgets/WalkingPaws';
 
 // Layout wrapper for smooth transitions
 const LayoutContainer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -62,6 +63,7 @@ const WelcomeHUD: React.FC = () => {
             <GlowingText variant="h1" fontWeight="bold" sx={{ mb: 2 }}>
               WELCOME TO THE PACK
             </GlowingText>
+            <WalkingPaws />
             <Box
               component="p"
               sx={{
@@ -193,7 +195,7 @@ const WelcomeHUD: React.FC = () => {
  */
 const AppContent: React.FC = () => {
   const theme = useTheme();
-  const isMint = theme.palette.mode === 'light' && theme.customColors.primary[500] === "#ecedec";
+  const isMint = theme.custom.modeName === 'mint';
 
   return (
     <Box
@@ -228,10 +230,11 @@ const AppContent: React.FC = () => {
             overflowY: "auto",
             overflowX: "hidden",
             padding: { xs: 2, sm: 3, md: 4 },
-            background: theme.palette.mode === 'dark'
-              ? 'linear-gradient(135deg, #0a0f0d 0%, #111513 100%)'
+            background: theme.custom.modeName === 'dark'
+              ? 'linear-gradient(135deg, #65dcb4 0%, #111513 100%)'
               : isMint
-                ? 'linear-gradient(135deg, #6EFFAC 0%, #A1FFCD 100%)'
+                // If Mint is an inverse, maybe you want a dark-mint gradient here?
+                ? 'linear-gradient(135deg, #0f1c16 0%, #172b22 100%)'
                 : 'linear-gradient(135deg, #f8fffe 0%, #fafbf9 100%)',
           }}
         >

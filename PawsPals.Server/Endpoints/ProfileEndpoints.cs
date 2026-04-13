@@ -3,6 +3,7 @@ using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
 using Refinery.Core.DTOs;
 using Refinery.Core.Interfaces;
+using Refinery.Core.Records;
 using Refinery.Core.Services;
 using Refinery.Core.Utilities;
 
@@ -37,7 +38,7 @@ namespace PawsPals.Server.Endpoints
             });
 
             group.MapPut("/update", async (
-                [FromBody] UserProfileUpdateDto dto,
+                [FromBody] UserProfileUpdateRequest profileUpdateRequest,
                 ClaimsPrincipal user,
                 IUserProfileService profileService,
                 ILogger<ProfileEndpoints> logger) => // You can inject loggers here if needed
@@ -48,7 +49,7 @@ namespace PawsPals.Server.Endpoints
                     if (string.IsNullOrEmpty(userId))
                         return Results.Unauthorized();
 
-                    await profileService.UpdateProfileAsync(userId, dto);
+                    await profileService.UpdateProfileAsync(userId, profileUpdateRequest);
 
                     return Results.Ok(new { success = true });
                 }

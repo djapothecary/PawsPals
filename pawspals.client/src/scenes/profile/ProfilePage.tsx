@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Divider, Typography, TextField, Button, Grid2, Avatar, Stepper, Step,
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Box, Divider, Typography, TextField, Button, Avatar, Stepper, Step,
     StepLabel, IconButton, useTheme, CircularProgress, Stack
 } from '@mui/material';
 import {
@@ -17,10 +20,33 @@ import { useSignalR } from '../../context/SignalRContext';
 import { GlassOverlay } from '../../components/Widgets/GlassOverlay';
 import { usePawsPalsHUD } from '../../context/PawsPalsHUDContext';
 import styled from 'styled-components';
+import WalkingPaws from '../../components/Widgets/WalkingPaws';
 
 interface SectionHeaderProps {
     colors: any;
 }
+
+const formSchema = z.object({
+    firstName: z.string().min(1, "First name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    dateOfBirth: z.string().refine((date) => !isNaN(Date.parse(date)),
+    { message: "Invalid date format", }),
+    zipCode: z.string().regex(/^\d{5}$/, "Zip code must be 5 digits"),
+    bio: z.string().max(1000, "Bio cannot exceed 1000 characters"),
+    profileImageBase64: z.string().optional(),
+    imageMimeType: z.string().optional(),
+    //ownerUserName: // being set in the backend
+    petName: z.string().min(1, "Pet name is required"),
+    animalType: z.string().min(1, "Animal type is required"),
+    breed: z.string().min(1, "Animal breed is required"),
+    age: z.coerce.number().min(0),
+    petBio: z.string().max(500).optional(),
+    petProfileImageBase64: z.string().optional(),
+    petImageMimeType: z.string().optional()
+});
+
+//  Infer the type from schema
+type FormSchemaType = z.infer<typeof formSchema>;
 
 const SectionHeader = styled(Box)<SectionHeaderProps>`
   border-bottom: 2px solid ${props => props.colors.secondary?.[500] || 'transparent'};
@@ -42,67 +68,70 @@ const ProfilePage: React.FC = () => {
     const [isCompleted, setIsCompleted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string>();
+    const [formErrors, setFormErrors] = useState<Partial<Record<keyof typeof FormData, string>>>({});
     const [profileImage, setProfileImage] = useState<string | ArrayBuffer | null>(null);
     const [petProfileImage, setPetProfileImage] = useState<string | ArrayBuffer | null>(null);
     //  I think that there should be a seperate PetProfilePicture
     //  Verify that the entities and DTOs are created to handle this
     const { notify } = usePawsPalsHUD();
 
-    const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
-        dateOfBirth: "",
-        zipCode: "",
-        bio: "",
-        profileImageBase64: "",
-        imageMimeType: "",
-        //  added additioanl properties for pets
-        ownerUserName: "",
-        petName: "",
-        animalType: "",
-        breed: "", //   TODO:   Feature:    consider making this a multiselect
-        age: "",
-        petBio: "",
-        petProfileImageBase64: "",
-        petImageMimeType: ""
-        //  may need more properties
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        watch,
+        trigger,
+        formState: { errors },
+        reset
+    } = useForm<FormSchemaType>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            firstName: "",
+            lastName: "",
+            dateOfBirth: "",
+            zipCode: "",
+            bio: "",
+            profileImageBase64: "",
+            imageMimeType: "",
+            //  added additioanl properties for pets
+            //ownerUserName: "", // set in the backend
+            petName: "",
+            animalType: "",
+            breed: "",
+            age: 0,
+            petBio: "",
+            petProfileImageBase64: "",
+            petImageMimeType: ""
+            //  may need more properties
+        }
     });
 
+    const watchedFirstName = watch("firstName");
+    const watchedPetName = watch("petName");
+    const watchedPetBio = watch("petBio");
+
+
     //  2.  Save Logic: Connecting to .Net
-    const handleSaveProfile = async () => {
+    const onSubmit = async (data: FormSchemaType) => {
         setIsLoading(true);
         const token = localStorage.getItem("pawspals_token");
-        const USER_API_URL = "/api/profile/update";
 
         try {
-            const response = await fetch(USER_API_URL, {
+            const response = await fetch("/api/profile/update", {
                 method: 'PUT',
                 headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                    'Content-Type': 'application/json',
+                    'Authorization': `Vearer ${token}`
                 },
-                body: JSON.stringify(formData)
+                body: JSON.stringify(data)
             });
 
-            //  Architect's Debug Trick:
-            const contentType = response.headers.get("Content-Type");
-            if (!contentType || !contentType.includes("application/json")) {
-                const rawError = await response.text();
-                console.error("SERVER CRASHED WITH NON-JSON ERROR:", rawError);
-                setError("Server Configuration Error.  Check Console");
-                return
-            }
-
-            if (response.ok) {
+            if (response.ok)
                 setIsCompleted(true);
-                console.log("Telemetry Sync: SUCCESS. Profile Certified.");
-            } else {
-                console.error("Telemetry Sync: FAILED.");
-            }
         } catch (error) {
-        console.error("PawsPals Link Error:", error);
+            console.error("Submission error:", error);
         } finally {
-        setIsLoading(false);
+            setIsLoading(false);
         }
     };
 
@@ -118,7 +147,7 @@ const ProfilePage: React.FC = () => {
             reader.onloadend = () => {
                 //  This results in a "data:image/jpeg;base64, ..." string
                 setProfileImage(reader.result);
-                setFormData({ ...formData, petProfileImageBase64: reader.result as string });
+                setValue("profileImageBase64", reader.result as string);
             };
             reader.readAsDataURL(file);
         }
@@ -131,7 +160,7 @@ const ProfilePage: React.FC = () => {
             reader.onloadend = () => {
                 //  This results in a "data:image/jpeg;base64, ..." string
                 setPetProfileImage(reader.result);
-                setFormData({ ...formData, profileImageBase64: reader.result as string });
+                setValue("petProfileImageBase64", reader.result as string);
             };
             reader.readAsDataURL(file);
         }
@@ -157,9 +186,14 @@ const ProfilePage: React.FC = () => {
                 if (response.ok) {
                     const data  = await response.json();
                     if (!data.isNew) {
-                        setFormData({ ...data });
+                        reset(data);
+
                         setProfileImage(data.profileImageBase64);
-                        setIsCompleted(true);
+                        setPetProfileImage(data.petProfileImageBase64);
+
+                        // Architect's Note: Do not call setIsCompleted(true) here!
+                        // If you do, it will immediately jump to the "Ready for Walkies"
+                        // screen instead of letting them edit their existing profile!
                     }
                 }
             } catch (err) {
@@ -188,6 +222,7 @@ const ProfilePage: React.FC = () => {
             sx={{ backgroundColor: (theme) => theme.palette.background.default }}
             >
             <GlassOverlay>
+                <WalkingPaws />
                 <Box position="relative" display="inline-flex" sx={{ pb: '16px'}}>
                     <Avatar
                         src={typeof profileImage === 'string' ? profileImage : undefined}
@@ -236,8 +271,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="First Name"
                         variant="filled"
-                        value={formData.firstName}
-                        onChange={(e) => setFormData({ ...formData, firstName: e.target.value})}
+                        {...register("firstName")}
+                        error={!!errors.firstName}
+                        helperText={errors.firstName?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -254,8 +290,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Last Name"
                         variant="filled"
-                        value={formData.lastName}
-                        onChange={(e) => setFormData({ ...formData, lastName: e.target.value})}
+                        {...register("lastName")}
+                        error={!!errors.lastName}
+                        helperText={errors.lastName?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -271,9 +308,11 @@ const ProfilePage: React.FC = () => {
                     <TextField
                         fullWidth
                         label="Date of Birth"
+                        type="date"
                         variant="filled"
-                        value={formData.dateOfBirth}
-                        onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value})}
+                        {...register("dateOfBirth")}
+                        error={!!errors.dateOfBirth}
+                        helperText={errors.dateOfBirth?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -290,8 +329,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Zip Code"
                         variant="filled"
-                        value={formData.zipCode}
-                        onChange={(e) => setFormData({ ...formData, zipCode: e.target.value})}
+                        {...register("zipCode")}
+                        error={!!errors.zipCode}
+                        helperText={errors.zipCode?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -310,8 +350,9 @@ const ProfilePage: React.FC = () => {
                         multiline
                         rows={2}
                         variant="filled"
-                        value={formData.bio}
-                        onChange={(e) => setFormData({ ...formData, bio: e.target.value})}
+                        {...register("bio")}
+                        error={!!errors.bio}
+                        helperText={errors.bio?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -340,6 +381,7 @@ const ProfilePage: React.FC = () => {
             sx={{ backgroundColor: (theme) => theme.palette.background.default }}
             >
             <GlassOverlay>
+                <WalkingPaws />
                 <Box position="relative" display="inline-flex" sx={{ pb: '16px'}}>
                     <Avatar
                         src={typeof petProfileImage === 'string' ? petProfileImage : undefined}
@@ -388,8 +430,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Pet Name"
                         variant="filled"
-                        value={formData.petName}
-                        onChange={(e) => setFormData({ ...formData, petName: e.target.value})}
+                        {...register("petName")}
+                        error={!!errors.petName}
+                        helperText={errors.petName?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -406,8 +449,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Animal Type"
                         variant="filled"
-                        value={formData.animalType}
-                        onChange={(e) => setFormData({ ...formData, animalType: e.target.value})}
+                        {...register("animalType")}
+                        error={!!errors.animalType}
+                        helperText={errors.animalType?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -424,8 +468,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Breed"
                         variant="filled"
-                        value={formData.breed}
-                        onChange={(e) => setFormData({ ...formData, breed: e.target.value})}
+                        {...register("breed")}
+                        error={!!errors.breed}
+                        helperText={errors.breed?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -442,8 +487,9 @@ const ProfilePage: React.FC = () => {
                         fullWidth
                         label="Age"
                         variant="filled"
-                        value={formData.age}
-                        onChange={(e) => setFormData({ ...formData, age: e.target.value})}
+                        {...register("age")}
+                        error={!!errors.age}
+                        helperText={errors.age?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -462,8 +508,9 @@ const ProfilePage: React.FC = () => {
                         multiline
                         rows={2}
                         variant="filled"
-                        value={formData.petBio}
-                        onChange={(e) => setFormData({ ...formData, petBio: e.target.value})}
+                        {...register("petBio")}
+                        error={!!errors.petBio}
+                        helperText={errors.petBio?.message}
                         sx={{
                             color: theme.customColors.brandAccent,
                             '&:hover': {
@@ -491,12 +538,42 @@ const ProfilePage: React.FC = () => {
                         variant="h2"
                         fontWeight="bold"
                         color={theme.customColors.brandAccent}
+                        sx={{
+                        p: 1.5,
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                        border: '1px solid transparent',
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
+                        '&:hover': {
+                            bgcolor: 'rgba(164, 164, 164, 0.2)',
+                            backdropFilter: 'blur(8px)',
+                            borderColor: theme.customColors.brandAccent,
+                            boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                            transform: 'translateY(-2px)' // Physically moves the button up!
+                        }
+                    }}
                     >
                         User Profile
                     </Typography>
                     <Typography
                         variant="caption"
                         color={theme.customColors.brandAccent}
+                        sx={{
+                        p: 1.5,
+                        borderRadius: '6px',
+                        cursor: 'pointer',
+                        bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                        border: '1px solid transparent',
+                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
+                        '&:hover': {
+                            bgcolor: 'rgba(164, 164, 164, 0.2)',
+                            backdropFilter: 'blur(8px)',
+                            borderColor: theme.customColors.brandAccent,
+                            boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                            transform: 'translateY(-2px)' // Physically moves the button up!
+                            }
+                        }}
                     >
                         ID: {localStorage.getItem("pawspals_user_id") || "Pending"}
                     </Typography>
@@ -578,7 +655,7 @@ const ProfilePage: React.FC = () => {
                                     border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
                                     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
                                 }}
-                                onClick={handleSaveProfile}
+                                onClick={handleSubmit(onSubmit)}
                                 disabled={isLoading}
                             >
                                 Save Profile
@@ -599,7 +676,13 @@ const ProfilePage: React.FC = () => {
                                     border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
                                     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
                                 }}
-                                onClick={() => setActiveStep(activeStep + 1)}
+                                onClick={async () => {
+                                    // Tell Zod to only validate these specific fields right now
+                                    const isStep1Valid = await trigger(["firstName", "lastName", "dateOfBirth", "zipCode"]);
+                                    if (isStep1Valid) {
+                                        setActiveStep(activeStep + 1);
+                                    }
+                                }}
                             >
                                 Next
                             </Button>
@@ -642,7 +725,7 @@ const ProfilePage: React.FC = () => {
                             variant="h3"
                             color={theme.customColors.brandAccent}
                         >
-                            {formData.firstName} {formData.petName}
+                            {watchedFirstName} & {watchedPetName}
                         </Typography>
                         <Typography
                             variant="h6"
@@ -660,7 +743,7 @@ const ProfilePage: React.FC = () => {
                                 color: theme.customColors.brandAccent
                             }}
                         >
-                            {formData.petBio}
+                            {watchedPetBio}
                         </Typography>
                     </Box>
 
@@ -712,4 +795,3 @@ const ProfilePage: React.FC = () => {
 };
 
 export default ProfilePage;
-

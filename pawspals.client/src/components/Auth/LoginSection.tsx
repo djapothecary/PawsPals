@@ -24,9 +24,11 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
         <Stack
             direction="column"
             spacing={3}
+            bgcolor="rgba(164, 164, 164, 0.2)"
             sx={{
                 justifyContent: "space-around",
                 alignItems: "stretch",
+                backdropFilter: 'blur(10px)',
             }}
         >
             <TextField
@@ -39,10 +41,15 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    // border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
             <TextField
@@ -55,10 +62,15 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
                     //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
 
@@ -77,14 +89,15 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
                 onClick={() => onAuth(formData)}
                 sx={{
                     py: 1.5,
-                    color: colors.primary[900],
+                    color: theme.customColors.brandAccent,
                     fontWeight: 800,
                     '&:hover': {
-                        bgcolor: colors.secondary[400],
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
                     },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${colors.primary[400]}`, // Crisp edge
+                    border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
                     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
                 }}
             >

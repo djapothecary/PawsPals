@@ -8,50 +8,43 @@ import { pawsTokens } from "./pawsTokens";
 declare module '@mui/material/styles' {
     interface Theme {
         customColors: {
-            primary: { [key: number]: string; };
-            secondary: { [key: number]: string; };
-            mint: { [key: number]: string; };
-            brown: { [key: number]: string; };
-            silver: string;
-            brandAccent: string;
+          primary: { [key: number]: string; };
+          secondary: { [key: number]: string; };
+          mint: { [key: number]: string; };
+          brown: { [key: number]: string; };
+          silver: string;
+          brandAccent: string;
         };
         custom: {
-            shadows: {
-                sm: string;
-                md: string;
-                lg: string;
-            };
-            spacing: {
-                xs: number;
-                sm: number;
-                md: number;
-                lg: number;
-                xl: number;
-            };
+          modeName: 'light' | 'dark' | 'mint'; // <--- THE GOLDEN FIX
+          shadows: { sm: string; md: string; lg: string; };
+          spacing: { xs: number; sm: number; md: number; lg: number; xl: number; };
         };
     }
     interface ThemeOptions {
         customColors?: {
-            primary?: { [key: number]: string; };
-            secondary?: { [key: number]: string; };
-            mint?: { [key: number]: string; };
-            brown?: { [key: number]: string; };
-            silver?: string;
-            brandAccent?: string;
+          modeName?: 'light' | 'dark' | 'mint';
+          primary?: { [key: number]: string; };
+          secondary?: { [key: number]: string; };
+          mint?: { [key: number]: string; };
+          brown?: { [key: number]: string; };
+          silver?: string;
+          brandAccent?: string;
         };
         custom?: {
-            shadows?: {
-                sm?: string;
-                md?: string;
-                lg?: string;
-            };
-            spacing?: {
-                xs?: number;
-                sm?: number;
-                md?: number;
-                lg?: number;
-                xl?: number;
-            };
+          modeName?: 'light' | 'dark' | 'mint';
+          shadows?: {
+            sm?: string;
+            md?: string;
+            lg?: string;
+          };
+          spacing?: {
+            xs?: number;
+            sm?: number;
+            md?: number;
+            lg?: number;
+            xl?: number;
+          };
         };
     }
 }
@@ -69,7 +62,7 @@ export const ColorModeContext = createContext<ColorModeContextType>({
 export const useColorMode = () => useContext(ColorModeContext);
 
 interface Props {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 export const AppThemeProvider: React.FC<Props> = ({ children }) => {
@@ -92,16 +85,12 @@ export const AppThemeProvider: React.FC<Props> = ({ children }) => {
 
     return createTheme({
       palette: {
-        mode: isMint ? 'light' : mode,
+        mode: isMint ? 'dark' : mode,
         primary: { main: colors.primary[500] },
         secondary: { main: colors.brown[500] },
         background: {
-          default: isMint
-            ? "#6EFFAC"
-            : (isLight ? "#FAFBF9" : "#0a0f0d"),
-          paper: isMint
-            ? "#A1FFCD"
-            : (isLight ? "#F4FBF8" : "#111513"),
+          default: isMint ? "#65dcb4" : (isLight ? "#FAFBF9" : "#0a0f0d"),
+          paper: isMint ? "#65dcb4" : (isLight ? "#F4FBF8" : "#111513"),
         },
         text: {
           primary: isMint
@@ -123,9 +112,10 @@ export const AppThemeProvider: React.FC<Props> = ({ children }) => {
         silver: colors.silver,
         brandAccent: isDark
           ? "#bffce6"
-          : (isMint ? colors.brown[700] : colors.secondary[500]),
+          : (isMint ? colors.mint[500] : colors.secondary[500]),
       },
       custom: {
+        modeName: mode,
         shadows: {
           sm: isDark
             ? '0 2px 8px rgba(0, 0, 0, 0.4)'

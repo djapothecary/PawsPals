@@ -57,9 +57,11 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
         <Stack
             direction="column"
             spacing={3}
+            bgcolor="rgba(164, 164, 164, 0.2)"
             sx={{
                 justifyContent: "space-around",
                 alignItems: "stretch",
+                backdropFilter: 'blur(10px)',
             }}
         >
             <TextField
@@ -71,10 +73,15 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${colors.primary[400]}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
             <TextField
@@ -86,10 +93,15 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${colors.primary[400]}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
             <TextField
@@ -102,10 +114,15 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${colors.primary[400]}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
             <TextField
@@ -118,10 +135,15 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 onChange={handleChange}
                 disabled={isLoading}
                 sx={{
+                    color: theme.customColors.brandAccent,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${colors.primary[400]}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
+                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
                 }}
             />
             <FormControlLabel
@@ -157,15 +179,17 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 onClick={() => setOpen(true)}
                 sx={{
                     py: 1.5,
+                    color: theme.customColors.brandAccent,
+                    fontWeight: 800,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
                     border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
-                    fontWeight: 800,
-                    '&:hover': {
-                        bgcolor: colors.secondary[400]},
-                    color: formData.eulaAccepted ? theme.customColors.brandAccent : theme.customColors.brandAccent[300]
-                    }}
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                }}
             >
                 {formData.eulaAccepted ? (isLoading ? 'Registering...' : 'Accepted') : 'Accept EULA to Register'}
             </Button>
@@ -194,16 +218,17 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                 disabled={isLoading || !formData.eulaAccepted}
                 sx={{
                     py: 1.5,
+                    color: theme.customColors.brandAccent,
+                    fontWeight: 800,
+                    '&:hover': {
+                        bgcolor: theme.customColors.primary[500],
+                        color: theme.customColors.secondary[100]
+                    },
                     bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
                     backdropFilter: 'blur(10px)',     // The magic blur effect
                     border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
-                    fontWeight: 800,
-                    '&:hover': {
-                        bgcolor: colors.secondary[400]},
-                    color: formData.eulaAccepted ? theme.customColors.brandAccent : theme.customColors.brandAccent[300],
-                    cursor: formData.eulaAccepted ? 'pointer' : 'not-allowed'
-                    }}
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
+                }}
             >
                 {isLoading ? 'Registering...' : 'Register'}
             </Button>

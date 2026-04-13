@@ -186,15 +186,15 @@ const PawsPalsChatPage: React.FC = () => {
             if (!response.ok) {
                 setIsStreaming(false);  //  Release the lock if the API rejects the request
                 const errorText = await response.text();
-                console.error("PAWSPAL_REJECTION_DETAILS:", errorText); // should this be "REFINERY_REJECTION_DETAILS" instead?
-                notify("PawsPals rejected the handshake. Check controller logs", "error", "LINK_ERROR"); // should this be "Refinery rejected ..." instead?
+                console.error("PAWSPAL_REJECTION_DETAILS:", errorText);
+                notify("PawsPals rejected the handshake. Check controller logs", "error", "LINK_ERROR");
             }
         } catch (error) {
             console.error("Error triggering PawsPals:", error); // should this be Refinery or Bella instead?
             setIsStreaming(false);
             //  should the text in message be Bella or Refinery?
-            setMessages(prev => [ ...prev, { role: "pawspals", text: "PawsPals Connection Error: System unreachable.", id: Date.now(), timestamp: new Date().toLocaleTimeString() }]);
-            notify("PAwsPals Connection Interrupted", "error", "SYSTEM_FAILURE");
+            setMessages(prev => [ ...prev, { role: "pawspals", text: "Refinery Connection Error: System unreachable.", id: Date.now(), timestamp: new Date().toLocaleTimeString() }]);
+            notify("Refinery Connection Interrupted", "error", "SYSTEM_FAILURE");
         }
     };
 
@@ -214,13 +214,21 @@ const PawsPalsChatPage: React.FC = () => {
                                 key={item}
                                 variant="caption"
                                 sx={{
-                                    p: 1,
-                                    borderRadius: '4px',
+                                    p: 1.5,
+                                    borderRadius: '6px',
                                     cursor: 'pointer',
+                                    bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                                    border: '1px solid transparent',
+                                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
                                     '&:hover': {
-                                        bgcolor: theme.customColors.brandAccent
-                                        }
-                                    }}>
+                                        bgcolor: 'rgba(164, 164, 164, 0.2)',
+                                        backdropFilter: 'blur(8px)',
+                                        borderColor: theme.customColors.brandAccent,
+                                        boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                                        transform: 'translateY(-2px)' // Physically moves the button up!
+                                    }
+                                }}
+                                >
                                 {item}
                             </Typography>
                         ))}
@@ -256,7 +264,19 @@ const PawsPalsChatPage: React.FC = () => {
                         variant="caption"
                         color={theme.customColors.brandAccent}
                         sx={{
-                            letterSpacing: '2px'
+                            p: 1.5,
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
+                            border: '1px solid transparent',
+                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
+                            '&:hover': {
+                                bgcolor: 'rgba(164, 164, 164, 0.2)',
+                                backdropFilter: 'blur(8px)',
+                                borderColor: theme.customColors.brandAccent,
+                                boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                                transform: 'translateY(-2px)' // Physically moves the button up!
+                            }
                         }}
                     >
                         {isPawsPalsLinkReady ? "ENCRYPTED_STREAM_ACTIVE" : "ESTABLISHING_LINK..."}
@@ -290,11 +310,15 @@ const PawsPalsChatPage: React.FC = () => {
                                 <Paper
                                     sx={{
                                         p: 2,
-                                        bgcolor: msg.role === 'assistant' ? '#rgba(0, 66, 37, 0.3)' : theme.customColors.primary[500],
+                                        // Assistant gets a dark green tint, User gets the standard grey glass
+                                        bgcolor: msg.role === 'assistant' ? 'rgba(0, 66, 37, 0.4)' : 'rgba(164, 164, 164, 0.2)',
+                                        backdropFilter: 'blur(10px)', // The glass effect
                                         border: `1px solid ${msg.role === 'assistant' ? theme.customColors.secondary[500] : theme.customColors.primary[500]}`,
-                                        borderRadius: '4px',
+                                        borderRadius: '8px', // Slightly rounder edges look better with glass
+                                        boxShadow: '0 8px 16px rgba(0, 0, 0, 0.4)', // The depth!
                                         fontFamily: msg.role === 'assistant' ? '"Playfair", monospace' : 'inherit'
                                     }}
+
                                 >
                                     <Typography
                                         variant="body1"
@@ -347,13 +371,24 @@ const PawsPalsChatPage: React.FC = () => {
                             )
                         }}
                         sx={{
-                            bgcolor: theme.customColors.primary[900],
-                            borderRadius: '4px',
+                            // Match the LoginSection glass
+                            bgcolor: 'rgba(164, 164, 164, 0.2)',
+                            backdropFilter: 'blur(10px)',
+                            borderRadius: '8px',
+                            border: `1px solid ${theme.customColors.primary[700]}`,
+                            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)', // Heavy shadow anchors it to the bottom
+                            transition: 'all 0.2s ease',
+                            '&:hover, &:focus-within': {
+                                borderColor: theme.customColors.brandAccent,
+                                bgcolor: 'rgba(164, 164, 164, 0.3)', // Slightly brighter on focus
+                            },
                             '& .MuiInputBase-input': {
                                 color: theme.customColors.silver,
-                                fontFamily: '"Playfair", monospace'
+                                fontFamily: '"Playfair", monospace',
+                                p: 2 // A little extra padding feels premium
                             }
                         }}
+
                     />
                 </Box>
             </GlassOverlay>

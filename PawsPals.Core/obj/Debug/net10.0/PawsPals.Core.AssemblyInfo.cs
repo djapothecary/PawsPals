@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PawsPals.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.2.3.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("This is a prerelease package+40bd3ca8670886c12b189f77df5c2387d6b159bd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("This is a prerelease package+7f91c1a37f0f6206598ce4ca963ebdaa60254154")]
 [assembly: System.Reflection.AssemblyProductAttribute("PawsPals.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PawsPals.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.2.3.0")]

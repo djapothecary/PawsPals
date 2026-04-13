@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useFormContext } from 'react-hook-form';
 import {
     TextField,
     Button,
@@ -7,50 +8,50 @@ import {
     FormControlLabel,
     Divider,
     Stack,
-    useTheme } from '@mui/material';
+    useTheme,
+    CircularProgress
+} from '@mui/material';
 import Eula from '../Notifications/Eula';
 
-export interface RegisterPayload {
-    email: string;
-    username: string;
-    password: string;
-    confirmPassword: string;
-    isPremiumMember: boolean;
-    eulaAccepted: boolean;
-}
-
 interface RegisterSectionProps {
-    colors: {
-        primary: { [key: number]: string };
-        secondary: { [key: number]: string };
-    };
-    onAuth: (data: RegisterPayload) => void;
     isLoading: boolean;
 }
 
-const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) => {
+const RegisterSection: React.FC<RegisterSectionProps> = ({ isLoading }) => {
     const theme = useTheme();
     const colors = theme.customColors;
     const [open, setOpen] = useState(false);
-    const [formData, setFormData] = useState({
-        email: "",
-        username: "",
-        password: "",
-        confirmPassword: "",
-        isPremiumMember: false, // I think I want a better/different name for this
-        eulaAccepted: false
-    });
+    const { register, formState: { errors }, watch } = useFormContext();
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value, type, checked} = e.target;
-        setFormData(formData => ({
-            ...formData,
-            [name]: type === 'checkbox' ? checked : value
-        }));
+    const eulaAccepted = watch("eulaAccepted");
+
+    const textFieldSx = {
+        color: theme.customColors.brandAccent,
+        '&:hover': {
+            bgcolor: theme.customColors.primary[500],
+            color: theme.customColors.secondary[100]
+        },
+        bgcolor: 'rgba(164, 164, 164, 0.2)',
+        backdropFilter: 'blur(10px)',
+        boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
+    };
+
+    const buttonSx = {
+        py: 1.5,
+        color: theme.customColors.brandAccent,
+        fontWeight: 800,
+        '&:hover': {
+            bgcolor: theme.customColors.primary[500],
+            color: theme.customColors.secondary[100]
+        },
+        bgcolor: 'rgba(164, 164, 164, 0.2)',
+        backdropFilter: 'blur(10px)',
+        border: `1px solid ${theme.customColors.brandAccent}`,
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
     };
 
     const handleEulaAcceptance = (isAccepted: boolean) => {
-        setFormData(prev => ({ ...prev, eulaAccepted: isAccepted }));
+        // This is handled by the form's watch mechanism
     };
 
     return (
@@ -67,92 +68,51 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
             <TextField
                 fullWidth
                 label="Email"
-                name="email"
+                type="email"
                 variant="filled"
-                value={formData.email}
-                onChange={handleChange}
+                {...register("email")}
+                error={!!errors.email}
+                helperText={errors.email?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
             <TextField
                 fullWidth
                 label="Username"
-                name="username"
                 variant="filled"
-                value={formData.username}
-                onChange={handleChange}
+                {...register("username")}
+                error={!!errors.username}
+                helperText={errors.username?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
             <TextField
                 fullWidth
                 label="Password"
-                name="password"
                 type="password"
                 variant="filled"
-                value={formData.password}
-                onChange={handleChange}
+                {...register("password")}
+                error={!!errors.password}
+                helperText={errors.password?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
             <TextField
                 fullWidth
                 label="Confirm Password"
-                name="confirmPassword"
                 type="password"
                 variant="filled"
-                value={formData.confirmPassword}
-                onChange={handleChange}
+                {...register("confirmPassword")}
+                error={!!errors.confirmPassword}
+                helperText={errors.confirmPassword?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
             <FormControlLabel
                 control={
                     <Checkbox
-                        name="isPremiumMember"
+                        {...register("isPremiumMember")}
                         color="secondary"
-                        checked={formData.isPremiumMember}
-                        onChange={handleChange}
                     />
                 }
                 label={
@@ -160,8 +120,8 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
                         variant="caption"
                         sx={{ color: theme.customColors.brandAccent, cursor: 'pointer' }}
                         onClick={() => setOpen(true)}>
-                            Enroll in Premium Pet Features
-                        </Typography>
+                        Enroll in Premium Pet Features
+                    </Typography>
                 }
             />
 
@@ -173,31 +133,20 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
             />
 
             <Button
+                type="button"
                 variant="contained"
                 fullWidth
-                onClickCapture={() => setOpen(true)}
                 onClick={() => setOpen(true)}
-                sx={{
-                    py: 1.5,
-                    color: theme.customColors.brandAccent,
-                    fontWeight: 800,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
-                }}
+                sx={buttonSx}
             >
-                {formData.eulaAccepted ? (isLoading ? 'Registering...' : 'Accepted') : 'Accept EULA to Register'}
+                {eulaAccepted ? 'EULA Accepted' : 'Read & Accept EULA'}
             </Button>
 
             <Eula
                 open={open}
                 onClose={() => setOpen(false)}
-                onAccept={handleEulaAcceptance} colors={{
+                onAccept={handleEulaAcceptance}
+                colors={{
                     primary: {},
                     secondary: {}
                 }}
@@ -211,29 +160,24 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ onAuth, isLoading }) 
             />
 
             <Button
+                type="submit"
                 variant="contained"
                 fullWidth
                 size="large"
-                onClick={() => onAuth(formData)}
-                disabled={isLoading || !formData.eulaAccepted}
-                sx={{
-                    py: 1.5,
-                    color: theme.customColors.brandAccent,
-                    fontWeight: 800,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
-                }}
+                disabled={isLoading || !eulaAccepted}
+                sx={buttonSx}
             >
-                {isLoading ? 'Registering...' : 'Register'}
+                {isLoading ? (
+                    <>
+                        <CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
+                        Registering...
+                    </>
+                ) : (
+                    'Register'
+                )}
             </Button>
         </Stack>
-    )
-}
+    );
+};
 
 export default RegisterSection;

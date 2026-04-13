@@ -2,17 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Box, Divider, Typography, TextField, Button, Avatar, Stepper, Step,
-    StepLabel, IconButton, useTheme, CircularProgress, Stack
+import { Box, Typography, Button, Avatar, Stepper, Step,
+    StepLabel, useTheme, CircularProgress, Stack
 } from '@mui/material';
 import {
-    Camera,
-    // CircleCheck,
-    // Locate,
-    // Save,
     SaveIcon,
     Shield,
-    // User
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSignalR } from '../../context/SignalRContext';
@@ -20,7 +15,7 @@ import { useSignalR } from '../../context/SignalRContext';
 import { GlassOverlay } from '../../components/Widgets/GlassOverlay';
 import { usePawsPalsHUD } from '../../context/PawsPalsHUDContext';
 import styled from 'styled-components';
-import WalkingPaws from '../../components/Widgets/WalkingPaws';
+// import WalkingPaws from '../../components/Widgets/WalkingPaws';
 import UserSection from '../../components/Profile/UserSection';
 import PetSection from '../../components/Profile/PetSection';
 

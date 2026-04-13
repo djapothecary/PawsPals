@@ -1,77 +1,65 @@
-import React, { useState } from 'react';
-import { Divider, TextField, Button, Stack, useTheme } from '@mui/material';
+import React from 'react';
+import { useFormContext } from 'react-hook-form';
+import { Divider, TextField, Button, Stack, useTheme, CircularProgress } from '@mui/material';
 
 interface LoginSectionProps {
-    colors: {
-        primary: { [key: number]: string };
-        secondary: { [key: number]: string };
-    };
-    onAuth: (data: Record<string, string>) => void;
     isLoading: boolean;
 }
 
-const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
+const LoginSection: React.FC<LoginSectionProps> = ({ isLoading }) => {
     const theme = useTheme();
     const colors = theme.customColors;
-    const [formData, setFormData] = useState({ username: '', password: '' });
+    const { register, formState: { errors }, handleSubmit } = useFormContext();
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+    const textFieldSx = {
+        bgcolor: 'rgba(164, 164, 164, 0.2)',
+        backdropFilter: 'blur(10px)',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)',
+    };
+
+    const buttonSx = {
+        py: 1.5,
+        color: colors.primary[900],
+        fontWeight: 800,
+        '&:hover': {
+            bgcolor: colors.secondary[400],
+        },
+        bgcolor: 'rgba(164, 164, 164, 0.2)',
+        backdropFilter: 'blur(10px)',
+        border: `1px solid ${colors.primary[400]}`,
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
     };
 
     return (
         <Stack
             direction="column"
             spacing={3}
-            bgcolor="rgba(164, 164, 164, 0.2)"
             sx={{
                 justifyContent: "space-around",
                 alignItems: "stretch",
-                backdropFilter: 'blur(10px)',
             }}
         >
             <TextField
                 fullWidth
                 label="Username"
-                name="username"
                 type="text"
                 variant="filled"
-                value={formData.username}
-                onChange={handleChange}
+                {...register("username")}
+                error={!!errors.username}
+                helperText={errors.username?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
             <TextField
                 fullWidth
                 label="Password"
-                name="password"
                 type="password"
                 variant="filled"
-                value={formData.password}
-                onChange={handleChange}
+                {...register("password")}
+                error={!!errors.password}
+                helperText={errors.password?.message as string}
                 disabled={isLoading}
-                sx={{
-                    color: theme.customColors.brandAccent,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    //border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 12px rgba(0, 0, 0, 0.5)',
-                }}
+                sx={textFieldSx}
             />
 
             <Divider
@@ -82,29 +70,24 @@ const LoginSection: React.FC<LoginSectionProps> = ({ onAuth, isLoading }) => {
             />
 
             <Button
+                type="submit"
                 variant="contained"
                 fullWidth
                 size="large"
                 disabled={isLoading}
-                onClick={() => onAuth(formData)}
-                sx={{
-                    py: 1.5,
-                    color: theme.customColors.brandAccent,
-                    fontWeight: 800,
-                    '&:hover': {
-                        bgcolor: theme.customColors.primary[500],
-                        color: theme.customColors.secondary[100]
-                    },
-                    bgcolor: 'rgba(164, 164, 164, 0.2)', // Deep, semi-transparent background
-                    backdropFilter: 'blur(10px)',     // The magic blur effect
-                    border: `1px solid ${theme.customColors.brandAccent}`, // Crisp edge
-                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
-                }}
+                sx={buttonSx}
             >
-                {isLoading ? 'Logging in...' : 'Login'}
+                {isLoading ? (
+                    <>
+                        <CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
+                        Logging in...
+                    </>
+                ) : (
+                    'Login'
+                )}
             </Button>
         </Stack>
     );
-}
+};
 
 export default LoginSection;

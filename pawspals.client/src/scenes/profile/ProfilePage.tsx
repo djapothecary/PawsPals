@@ -36,7 +36,7 @@ const formSchema = z.object({
     petName: z.string().min(1, "Pet name is required"),
     animalType: z.string().min(1, "Animal type is required"),
     breed: z.string().min(1, "Animal breed is required"),
-    age: z.coerce.number().min(0),
+    age: z.string().optional(),
     petBio: z.string().max(500).optional(),
     petProfileImageBase64: z.string().optional(),
     petImageMimeType: z.string().optional()
@@ -85,7 +85,7 @@ const ProfilePage: React.FC = () => {
             petName: "",
             animalType: "",
             breed: "",
-            age: 0,
+            age: "",
             petBio: "",
             petProfileImageBase64: "",
             petImageMimeType: ""
@@ -108,7 +108,7 @@ const ProfilePage: React.FC = () => {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Vearer ${token}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(data)
             });

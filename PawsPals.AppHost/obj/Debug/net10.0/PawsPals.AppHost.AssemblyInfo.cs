@@ -25,7 +25,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PawsPals.AppHost")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7f91c1a37f0f6206598ce4ca963ebdaa60254154")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3e3886aaef5d938bdf7e0172980671507268d99f")]
 [assembly: System.Reflection.AssemblyProductAttribute("PawsPals.AppHost")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PawsPals.AppHost")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

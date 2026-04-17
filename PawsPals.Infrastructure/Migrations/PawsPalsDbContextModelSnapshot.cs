@@ -249,7 +249,7 @@ namespace PawsPals.Infrastructure.Migrations
                     b.Property<int>("Age")
                         .HasColumnType("int");
 
-                    b.Property<string>("Bio")
+                    b.Property<string>("AnimalType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -260,7 +260,15 @@ namespace PawsPals.Infrastructure.Migrations
                     b.Property<bool>("IsFrequentFlyer")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("OwnerUserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PetBio")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PetName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -307,6 +315,11 @@ namespace PawsPals.Infrastructure.Migrations
                     b.Property<byte[]>("PictureBytes")
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<string>("SafetyStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("UserProfileId")
                         .IsRequired()
                         .HasColumnType("nvarchar(128)");
@@ -317,7 +330,7 @@ namespace PawsPals.Infrastructure.Migrations
 
                     b.HasIndex("UserProfileId");
 
-                    b.ToTable("PetProfilePicture");
+                    b.ToTable("PetProfilePictures");
                 });
 
             modelBuilder.Entity("Refinery.Core.Entities.Charity", b =>

@@ -80,20 +80,38 @@ namespace PawsPals.Infrastructure.Extensions
                 endpoint: new Uri("http://localhost:11434")
             );
 
-            builder.Services.AddSingleton(sp =>
+            // Used automatically by ChatService, ChatHistorySummarizer, and standard SK Prompts
+            builder.Services.AddSingleton<IChatCompletionService>(sp =>
             {
-                //  the concrete OllamaApiClient implements IChatClient
-                var ollamaClient = sp.GetRequiredService<IOllamaApiClient>();
-                ollamaClient.SelectedModel = "PawsPals3B";
+                // Create a dedicated client instance to guarantee thread safety!
+                var factory = sp.GetRequiredService<IHttpClientFactory>();
+                var httpClient = factory.CreateClient("OllamaClient");
+                var ollamaClient = new OllamaApiClient(httpClient) { SelectedModel = "PawsPals3B" };
 
-                //  explicitly treat it as an IChatClient from Microsoft.Extensions.AI
                 IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
                     .UseFunctionInvocation()
                     .Build();
 
-                //  now the Semantic Kernel bridge method is enabled
                 return chatClient.AsChatCompletionService();
             });
+
+            // 2. The Vision Bouncer (Keyed)
+            // Used ONLY by SafeContentService
+            builder.Services.AddKeyedSingleton<IChatCompletionService>("BellaVision", (sp, key) =>
+            {
+                // Create a completely separate client instance for the bouncer!
+                var factory = sp.GetRequiredService<IHttpClientFactory>();
+                var httpClient = factory.CreateClient("OllamaClient");
+                var ollamaClient = new OllamaApiClient(httpClient) { SelectedModel = "BellaVision" };
+
+                IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
+                    // Note: You can remove .UseFunctionInvocation() here.
+                    // The vision bouncer shouldn't be calling tools, it just says SAFE/UNSAFE!
+                    .Build();
+
+                return chatClient.AsChatCompletionService();
+            });
+
 
             //  Embedding Generator - specify Type Arguments to resolve/prevent Inference errors
             builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(sp =>

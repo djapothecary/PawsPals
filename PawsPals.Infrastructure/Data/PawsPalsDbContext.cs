@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ namespace PawsPals.Infrastructure.Data
         public DbSet<HydrantMark> HydrantMarks { get; set; }
         public DbSet<PawsLocation> PawsLocations { get; set; }
         public DbSet<LostAndFoundReport> LostAndFoundReports { get; set; }
+        public DbSet<PetProfilePicture> PetProfilePictures { get; set; }
 
         private readonly DatabaseSettings? _dbSettings;
 
@@ -54,6 +56,13 @@ namespace PawsPals.Infrastructure.Data
                         .OnDelete(DeleteBehavior.ClientCascade);
                 });
 
+                builder.Entity<PetProfilePicture>(entity =>
+                {
+                    entity.Property(p => p.SafetyStatus)
+                        .HasConversion<string>()
+                        .HasMaxLength(20);
+                });
+
                 builder.Entity<HydrantMark>(entity =>
                 {
                     entity.HasKey(h => h.Id);
@@ -73,8 +82,6 @@ namespace PawsPals.Infrastructure.Data
                 {
                     entity.HasKey(h => h.Id);
                     entity.Property(h => h.Id).HasMaxLength(128);
-
-                    entity.HasKey(e => e.Id);
 
                     // 1. Spatial Telemetry (Remains the same)
                     entity.Property(e => e.LastSeenLocation).HasColumnType("geography");

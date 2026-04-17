@@ -9662,7 +9662,7 @@
       ]
     },
     "Refinery.AI/1.0.0": {
-      "sha512": "xAVgHVIOHO+cgXEUX1KnHp17am+snZRIKuKHsG/OUyW7qHMxc5zKZbpRPQEFwLqdATIIzmRovw3ioECgbC9uDA==",
+      "sha512": "3QLgbfhq718w7ayoV/tKd6QajyCKuwfErc4DwCxyEnAbgUthXOTLzvepp1sFR7p7B6chYBaRa/AqXH1FPJCDfw==",
       "type": "package",
       "path": "refinery.ai/1.0.0",
       "files": [
@@ -9673,7 +9673,7 @@
       ]
     },
     "Refinery.Core/1.0.0": {
-      "sha512": "y2DwpW+p3nXkr/TQzHoytuXrzTMtPsu/AmHC2AJY0w55TZP3HVDLIiPWGV831siQTI2ng+q7gE1cY0xg2GNBow==",
+      "sha512": "zOp3sKXV2iqnfJ7NiQc7z6jaXa/gzUYRAv4oa9L5SfbG4AI8in7YCt1xaQ12s3oAJYaYlij6XrN9wOp6wbss7g==",
       "type": "package",
       "path": "refinery.core/1.0.0",
       "files": [
@@ -9684,7 +9684,7 @@
       ]
     },
     "Refinery.Infrastructure/1.0.0": {
-      "sha512": "kLwf+wmYFVGfqdoz/SRG5dDY0OICwnoPoBwTSB5R4ukXE8PEpfCHLHDpQwFwu0xuXN8/w0/YD3SPCOqW0uJa7A==",
+      "sha512": "i4eun8gVLDW0xXDECSmAWplCpgC4MiRDgDmvHm3mlA6d2Ydx8QabkBayxuuyMggluj35I4rDyzJXqCxPTIXrtw==",
       "type": "package",
       "path": "refinery.infrastructure/1.0.0",
       "files": [

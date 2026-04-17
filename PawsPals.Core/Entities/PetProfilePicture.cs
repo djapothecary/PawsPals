@@ -15,6 +15,7 @@ namespace PawsPals.Core.Entities
         public string? ImageMimeType { get; set; }
         public byte[]? PictureBytes { get; set; }
         public string? Description { get; set; }
+        public SafeContentStatus SafetyStatus { get; set; } = SafeContentStatus.Pending;
         public bool Approved { get; set; }
         public string DisapprovalReason { get; set; } = string.Empty;
     }

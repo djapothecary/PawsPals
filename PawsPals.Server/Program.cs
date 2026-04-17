@@ -4,6 +4,8 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.VectorData;
 using Microsoft.SemanticKernel;
 using OllamaSharp;
+using PawsPals.Core.Interfaces;
+using PawsPals.Core.Services;
 using PawsPals.Infrastructure.Data;
 using PawsPals.Infrastructure.Extensions;
 using PawsPals.Server.Endpoints;
@@ -54,6 +56,10 @@ builder.AddPawsPalsBackPlanes(logger, redisSettings!);
 //  Register 'Core' Refinery services
 //  this includes StatusNotifier, AutService, etc
 builder.Services.AddRefineryCore();
+
+//  Add PawsPals Repositories and Services
+builder.AddPawsPalsServices();
+builder.AddPawsPalsRepositories();
 
 builder.Services.AddAuthorizationBuilder()
     .SetDefaultPolicy(new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)

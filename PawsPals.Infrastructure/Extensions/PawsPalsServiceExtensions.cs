@@ -13,7 +13,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
+using PawsPals.Core.Interfaces;
+using PawsPals.Core.Services;
 using PawsPals.Infrastructure.Data;
+using PawsPals.Infrastructure.Repositories;
 using Refinery.Core.Configurations;
 using Refinery.Core.Entities;
 using Refinery.Infrastructure.Data;
@@ -301,5 +304,20 @@ namespace PawsPals.Infrastructure.Extensions
 
             return builder;
         }
+
+        public static IHostApplicationBuilder AddPawsPalsRepositories(this IHostApplicationBuilder builder)
+        {
+            builder.Services.AddScoped<IPetProfileRepository, PetProfileRepository>();
+
+            return builder;
+        }
+
+        public static IHostApplicationBuilder AddPawsPalsServices(this IHostApplicationBuilder builder)
+        {
+            builder.Services.AddScoped<IPetProfileService, PetProfileService>();
+
+            return builder;
+        }
+
     }
 }

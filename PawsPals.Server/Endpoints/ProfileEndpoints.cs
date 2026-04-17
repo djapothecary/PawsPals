@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
+using PawsPals.Core.Interfaces;
+using PawsPals.Core.Services;
 using Refinery.Core.DTOs;
 using Refinery.Core.Interfaces;
 using Refinery.Core.Records;
@@ -41,6 +43,7 @@ namespace PawsPals.Server.Endpoints
                 [FromBody] UserProfileUpdateRequest profileUpdateRequest,
                 ClaimsPrincipal user,
                 IUserProfileService profileService,
+                IPetProfileService petProfileService,
                 ILogger<ProfileEndpoints> logger) => // You can inject loggers here if needed
             {
                 try
@@ -49,7 +52,14 @@ namespace PawsPals.Server.Endpoints
                     if (string.IsNullOrEmpty(userId))
                         return Results.Unauthorized();
 
+                    //  get the userName now in case we need it elsewhere
+                    var userName = user.FindFirstValue(ClaimTypes.Name) ?? user.FindFirstValue("nickname");
+
                     await profileService.UpdateProfileAsync(userId, profileUpdateRequest);
+
+                    //  update the pet profile here
+
+                    await petProfileService.UpdatePetProfileAsync(userId, userName!, profileUpdateRequest);
 
                     return Results.Ok(new { success = true });
                 }

@@ -250,9 +250,9 @@
       ]
     },
     {
-      "code": "NU1901",
+      "code": "NU1903",
       "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Xml' 8.0.2 has a known low severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx",
+      "message": "Package 'System.Security.Cryptography.Xml' 8.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx",
       "projectPath": "C:\\Source\\PawsPals\\PawsPals.Core\\PawsPals.Core.csproj",
       "warningLevel": 1,
       "filePath": "C:\\Source\\PawsPals\\PawsPals.Core\\PawsPals.Core.csproj",
@@ -262,9 +262,9 @@
       ]
     },
     {
-      "code": "NU1901",
+      "code": "NU1903",
       "level": "Warning",
-      "message": "Package 'System.Security.Cryptography.Xml' 8.0.2 has a known low severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf",
+      "message": "Package 'System.Security.Cryptography.Xml' 8.0.2 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf",
       "projectPath": "C:\\Source\\PawsPals\\PawsPals.Core\\PawsPals.Core.csproj",
       "warningLevel": 1,
       "filePath": "C:\\Source\\PawsPals\\PawsPals.Core\\PawsPals.Core.csproj",

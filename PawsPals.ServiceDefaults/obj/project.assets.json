@@ -2221,7 +2221,10 @@
         },
         "runtime": {
           "lib/net10.0/Refinery.AI.dll": {}
-        }
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
       },
       "Refinery.Core/1.0.0": {
         "type": "package",
@@ -2257,7 +2260,10 @@
         },
         "runtime": {
           "lib/net10.0/Refinery.Core.dll": {}
-        }
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
       },
       "Refinery.Infrastructure/1.0.0": {
         "type": "package",
@@ -6047,7 +6053,7 @@
       ]
     },
     "Refinery.AI/1.0.0": {
-      "sha512": "3QLgbfhq718w7ayoV/tKd6QajyCKuwfErc4DwCxyEnAbgUthXOTLzvepp1sFR7p7B6chYBaRa/AqXH1FPJCDfw==",
+      "sha512": "kSEGeaAzKDf2H1jEYHgfXZx9f2WZdOYHwG0sgzQvbruSG3tTUoMJ52kJOJiENkymnw4YRB/E/3zjDTLseQI7Vg==",
       "type": "package",
       "path": "refinery.ai/1.0.0",
       "files": [
@@ -6058,7 +6064,7 @@
       ]
     },
     "Refinery.Core/1.0.0": {
-      "sha512": "zOp3sKXV2iqnfJ7NiQc7z6jaXa/gzUYRAv4oa9L5SfbG4AI8in7YCt1xaQ12s3oAJYaYlij6XrN9wOp6wbss7g==",
+      "sha512": "Cd3OVouggq+DI6L/PlH8Vf5YOdqLsgSabB2J4TMcCjQP/YkRaXUorDCrYKE9KVEuslmXG7Yt1oCQpF5LLU9kUg==",
       "type": "package",
       "path": "refinery.core/1.0.0",
       "files": [
@@ -6069,7 +6075,7 @@
       ]
     },
     "Refinery.Infrastructure/1.0.0": {
-      "sha512": "i4eun8gVLDW0xXDECSmAWplCpgC4MiRDgDmvHm3mlA6d2Ydx8QabkBayxuuyMggluj35I4rDyzJXqCxPTIXrtw==",
+      "sha512": "Z/ZmMlQDJ+/yxqgHQw/VdalOLMtswyu7swbauRBCJcevQgMInpSdjwjNZsZmcykCMzv4DKLkkUetmoH378cp+A==",
       "type": "package",
       "path": "refinery.infrastructure/1.0.0",
       "files": [

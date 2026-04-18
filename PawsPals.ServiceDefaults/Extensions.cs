@@ -32,7 +32,8 @@ namespace PawsPals.ServiceDefaults
             builder.Services.ConfigureHttpClientDefaults(http =>
             {
                 //  Turn on resilience by Default
-                http.AddStandardResilienceHandler();
+                //  This default was timeout image processing calls
+                //http.AddStandardResilienceHandler();
 
                 //  Turn on service discovery by default
                 http.AddServiceDiscovery();

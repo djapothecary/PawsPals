@@ -601,6 +601,18 @@
               "target": "Package",
               "version": "[8.15.0, )"
             },
+            "Microsoft.SemanticKernel": {
+              "target": "Package",
+              "version": "[1.70.0, )"
+            },
+            "Microsoft.SemanticKernel.Abstractions": {
+              "target": "Package",
+              "version": "[1.70.0, )"
+            },
+            "Microsoft.SemanticKernel.Connectors.Ollama": {
+              "target": "Package",
+              "version": "[1.70.0-alpha, )"
+            },
             "Microsoft.SemanticKernel.Connectors.Sqlite": {
               "target": "Package",
               "version": "[1.51.0-preview, )"

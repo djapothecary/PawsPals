@@ -55,9 +55,14 @@ namespace PawsPals.Core.Services
 
         public async Task<bool> UpdatePetProfileAsync(string refineryUserId, string ownerUserName, UserProfileUpdateRequest profileUpdateRequest)
         {
-            var petProfile = await _repo.GetPetProfileByRefineryUserIdAsync(refineryUserId)
-                ?? new PetProfile { RefineryUserId = refineryUserId };
+            // 1. Fetch or instantiate
+            var petProfile = await _repo.GetPetProfileByRefineryUserIdAsync(refineryUserId);
+            if (petProfile == null)
+            {
+                petProfile = new PetProfile { RefineryUserId = refineryUserId };
+            }
 
+            // 2. Map standard properties
             petProfile.PetName = profileUpdateRequest.PetName;
             petProfile.OwnerUserName = ownerUserName;
             petProfile.AnimalType = profileUpdateRequest.AnimalType;
@@ -65,34 +70,35 @@ namespace PawsPals.Core.Services
             petProfile.Age = int.TryParse(profileUpdateRequest.Age, out var age) ? age : 0;
             petProfile.PetBio = profileUpdateRequest.PetBio;
 
+            // 3. Process Image synchronously so we can save the result
             if (!string.IsNullOrEmpty(profileUpdateRequest.PetProfileImageBase64) && profileUpdateRequest.PetProfileImageBase64.Contains(","))
             {
                 var parts = profileUpdateRequest.PetProfileImageBase64.Split(',');
                 byte[] bytes = Convert.FromBase64String(parts[1]);
                 var mimeType = ImageValidationUtility.GetVerifiedMimeType(bytes);
 
-                //  1.  Ask the AI for an analysis (We wait for it to finish)
+                // AWAIT the new bouncer service!
                 var analysis = await _safeContentService.ProcessImageAsync(refineryUserId, bytes, mimeType!);
 
-                //  2.  Map the entity
-                var picture = petProfile.Pictures.FirstOrDefault();
-                if (picture == null)
+                // Create the picture entity
+                var petPicture = new PetProfilePicture
                 {
-                    picture = new PetProfilePicture { PetProfileId = petProfile.Id };
-                    petProfile.Pictures.Add(picture);
-                }
+                    PetProfileId = petProfile.Id,
+                    Approved = analysis.IsSafe,
+                    SafetyStatus = analysis.IsSafe ? SafeContentStatus.Safe : SafeContentStatus.Flagged,
+                    Description = analysis.Description,
+                    PictureBytes = analysis.IsSafe ? bytes : null,
+                    ImageMimeType = analysis.IsSafe ? mimeType : null,
+                    ImageUrl = analysis.IsSafe ? "" : "/images/default-pet.png"
+                };
 
-                picture.Approved = analysis.IsSafe;
-                picture.SafetyStatus = analysis.IsSafe ? SafeContentStatus.Safe : SafeContentStatus.Flagged;
-                picture.Description = analysis.Description;
-                picture.ImageMimeType = mimeType;
-
-                if (analysis.IsSafe)
-                {
-                    picture.PictureBytes = bytes;
-                }
+                // Clear old pictures and add the new one
+                petProfile.Pictures.Clear();
+                petProfile.Pictures.Add(petPicture);
             }
 
+            // 4. Commit the transaction
+            await _repo.UpdatePetProfileAsync(petProfile);
             await _repo.SaveChangesAsync();
             return true;
         }

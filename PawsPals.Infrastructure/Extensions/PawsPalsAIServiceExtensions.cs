@@ -66,6 +66,22 @@ namespace PawsPals.Infrastructure.Extensions
                 options.Retry.MaxRetryAttempts = 1;
             });
 
+            builder.Services.AddSingleton<IChatCompletionService>(sp =>
+            {
+                //  Create a dedicated instance to ensure thread safety
+                var factory = sp.GetRequiredService<IHttpClientFactory>();
+                var httpClient = factory.CreateClient("OllamaClient");
+                var ollamaClient = new OllamaApiClient(httpClient) { SelectedModel = "PawsPals3B" };
+
+                //  Semantic Kernel bridge
+                IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
+                    .UseFunctionInvocation()
+                    .Build();
+
+                return chatClient.AsChatCompletionService();
+
+            });
+
             return builder;
         }
 
@@ -79,38 +95,6 @@ namespace PawsPals.Infrastructure.Extensions
                 modelId: "nomic-embed-text:v1.5",
                 endpoint: new Uri("http://localhost:11434")
             );
-
-            // Used automatically by ChatService, ChatHistorySummarizer, and standard SK Prompts
-            builder.Services.AddSingleton<IChatCompletionService>(sp =>
-            {
-                // Create a dedicated client instance to guarantee thread safety!
-                var factory = sp.GetRequiredService<IHttpClientFactory>();
-                var httpClient = factory.CreateClient("OllamaClient");
-                var ollamaClient = new OllamaApiClient(httpClient) { SelectedModel = "PawsPals3B" };
-
-                IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
-                    .UseFunctionInvocation()
-                    .Build();
-
-                return chatClient.AsChatCompletionService();
-            });
-
-            // 2. The Vision Bouncer (Keyed)
-            // Used ONLY by SafeContentService
-            builder.Services.AddKeyedSingleton<IChatCompletionService>("BellaVision", (sp, key) =>
-            {
-                // Create a completely separate client instance for the bouncer!
-                var factory = sp.GetRequiredService<IHttpClientFactory>();
-                var httpClient = factory.CreateClient("OllamaClient");
-                var ollamaClient = new OllamaApiClient(httpClient) { SelectedModel = "BellaVision" };
-
-                IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
-                    // Note: You can remove .UseFunctionInvocation() here.
-                    // The vision bouncer shouldn't be calling tools, it just says SAFE/UNSAFE!
-                    .Build();
-
-                return chatClient.AsChatCompletionService();
-            });
 
 
             //  Embedding Generator - specify Type Arguments to resolve/prevent Inference errors

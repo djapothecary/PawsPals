@@ -320,15 +320,9 @@ namespace PawsPals.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("UserProfileId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(128)");
-
                     b.HasKey("Id");
 
                     b.HasIndex("PetProfileId");
-
-                    b.HasIndex("UserProfileId");
 
                     b.ToTable("PetProfilePictures");
                 });
@@ -783,15 +777,7 @@ namespace PawsPals.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Refinery.Core.Entities.UserProfile", "UserProfile")
-                        .WithMany()
-                        .HasForeignKey("UserProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("PetProfile");
-
-                    b.Navigation("UserProfile");
                 });
 
             modelBuilder.Entity("Refinery.Core.Entities.DirectMessage", b =>

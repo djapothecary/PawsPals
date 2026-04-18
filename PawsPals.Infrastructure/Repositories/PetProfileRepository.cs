@@ -32,7 +32,7 @@ public class PetProfileRepository : IPetProfileRepository
     /// Update an existing pet profile.
     /// </summary>
     /// <param name="petProfile">The updated pet profile.</param>
-    public async Task UpdatePetProfileAysnc(PetProfile petProfile)
+    public async Task UpdatePetProfileAsync(PetProfile petProfile)
     {
         //  if the PetProfile isn't being tracked, add it
         if (_context.Entry(petProfile).State == EntityState.Detached)

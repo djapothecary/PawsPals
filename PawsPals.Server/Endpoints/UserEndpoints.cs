@@ -11,17 +11,17 @@ using Refinery.Core.Utilities;
 
 namespace PawsPals.Server.Endpoints
 {
-    public class ProfileEndpoints
+    public class UserEndpoints
     {
         public static void MapEndpoints(IEndpointRouteBuilder app)
         {
             //  ..RequireAuthorization() here automatically enforces the JWT Bearer policy
-            var group = app.MapGroup("api/profile").RequireAuthorization();
+            var group = app.MapGroup("api/user").RequireAuthorization();
 
             group.MapGet("/", async (
                 ClaimsPrincipal user,
                 IUserProfileService profileService,
-                ILogger<ProfileEndpoints> logger) =>
+                ILogger<UserEndpoints> logger) =>
             {
                 try
                 {
@@ -44,7 +44,7 @@ namespace PawsPals.Server.Endpoints
                 ClaimsPrincipal user,
                 IUserProfileService profileService,
                 IPetProfileService petProfileService,
-                ILogger<ProfileEndpoints> logger) => // You can inject loggers here if needed
+                ILogger<UserEndpoints> logger) => // You can inject loggers here if needed
             {
                 try
                 {
@@ -56,10 +56,6 @@ namespace PawsPals.Server.Endpoints
                     var userName = user.FindFirstValue(ClaimTypes.Name) ?? user.FindFirstValue("nickname");
 
                     await profileService.UpdateProfileAsync(userId, profileUpdateRequest);
-
-                    //  update the pet profile here
-
-                    await petProfileService.UpdatePetProfileAsync(userId, userName!, profileUpdateRequest);
 
                     return Results.Ok(new { success = true });
                 }

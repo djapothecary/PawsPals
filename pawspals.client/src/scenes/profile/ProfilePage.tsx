@@ -104,7 +104,7 @@ const ProfilePage: React.FC = () => {
         const token = localStorage.getItem("pawspals_token");
 
         try {
-            const response = await fetch("/api/profile/update", {
+            const response = await fetch("/api/user/update", {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -161,7 +161,7 @@ const ProfilePage: React.FC = () => {
             if(!token) return;
 
             try {
-                const response = await fetch("/api/profile", {
+                const response = await fetch("/api/user", {
                     method: 'GET',
                     headers: {
                         'Authorization': `Bearer ${token}`,

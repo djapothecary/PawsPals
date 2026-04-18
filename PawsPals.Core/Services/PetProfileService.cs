@@ -30,7 +30,7 @@ namespace PawsPals.Core.Services
             _logger = logger;
         }
 
-        public async Task<PetProfileDto?> GetPetProfileByRefineryUserId(string refineryUserId, string ownerUserName)
+        public async Task<PetProfileDto?> GetPetProfileByRefineryUserId(string refineryUserId)
         {
             var petProfile = await _repo.GetPetProfileByRefineryUserIdAsync(refineryUserId);
 
@@ -40,7 +40,7 @@ namespace PawsPals.Core.Services
             return new PetProfileDto
             {
                 IsNew = false,
-                OwnerUserName = ownerUserName,
+                OwnerUserName = petProfile.OwnerUserName,
                 PetName = petProfile.PetName,
                 AnimalType = petProfile.AnimalType,
                 Breed = petProfile.Breed,
@@ -53,7 +53,7 @@ namespace PawsPals.Core.Services
             };
         }
 
-        public async Task<bool> UpdatePetProfileAsync(string refineryUserId, string ownerUserName, UserProfileUpdateRequest profileUpdateRequest)
+        public async Task<bool> UpdatePetProfileAsync(string refineryUserId, PetProfileUpdateRequest petUpdateRequest)
         {
             // 1. Fetch or instantiate
             var petProfile = await _repo.GetPetProfileByRefineryUserIdAsync(refineryUserId);
@@ -63,17 +63,18 @@ namespace PawsPals.Core.Services
             }
 
             // 2. Map standard properties
-            petProfile.PetName = profileUpdateRequest.PetName;
-            petProfile.OwnerUserName = ownerUserName;
-            petProfile.AnimalType = profileUpdateRequest.AnimalType;
-            petProfile.Breed = profileUpdateRequest.Breed;
-            petProfile.Age = int.TryParse(profileUpdateRequest.Age, out var age) ? age : 0;
-            petProfile.PetBio = profileUpdateRequest.PetBio;
+            petProfile.PetName = petUpdateRequest.PetName;
+            //  TODO:   Refactor:   NEED TO GET USERNAME/OWNERNAME
+            //petProfile.OwnerUserName = ownerUserName;
+            petProfile.AnimalType = petUpdateRequest.AnimalType;
+            petProfile.Breed = petUpdateRequest.Breed;
+            petProfile.Age = int.TryParse(petUpdateRequest.Age, out var age) ? age : 0;
+            petProfile.PetBio = petUpdateRequest.PetBio;
 
             // 3. Process Image synchronously so we can save the result
-            if (!string.IsNullOrEmpty(profileUpdateRequest.PetProfileImageBase64) && profileUpdateRequest.PetProfileImageBase64.Contains(","))
+            if (!string.IsNullOrEmpty(petUpdateRequest.PetProfileImageBase64) && petUpdateRequest.PetProfileImageBase64.Contains(","))
             {
-                var parts = profileUpdateRequest.PetProfileImageBase64.Split(',');
+                var parts = petUpdateRequest.PetProfileImageBase64.Split(',');
                 byte[] bytes = Convert.FromBase64String(parts[1]);
                 var mimeType = ImageValidationUtility.GetVerifiedMimeType(bytes);
 
@@ -101,6 +102,12 @@ namespace PawsPals.Core.Services
             await _repo.UpdatePetProfileAsync(petProfile);
             await _repo.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<PetProfileDto?> GetPetProfileByRefineryUserName(string ownerUserName)
+        {
+            // TODO: Implement repository lookup by username
+            throw new NotImplementedException();
         }
     }
 }

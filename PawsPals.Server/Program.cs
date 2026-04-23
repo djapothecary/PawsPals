@@ -150,11 +150,34 @@ builder.Services.AddRefineryFinancials();
 builder.Services.AddRefineryAI(builder.Configuration); //    debugging circular reference
 
 //  TODO:   Feature:    Add Mock chatter service, register here or add Mock services to
-var kernelBuilder = builder.Services.AddKernel();
-kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>(); //    debugging circular reference
-kernelBuilder.Plugins.AddFromType<MemoryPlugin>();
-kernelBuilder.Plugins.AddFromType<TimePlugin>();
-kernelBuilder.Plugins.AddFromType<WeatherPlugin>();
+// var kernelBuilder = builder.Services.AddKernel();
+// kernelBuilder.Plugins.AddFromType<LearnedKnowledgePlugin>(); //    debugging circular reference
+// kernelBuilder.Plugins.AddFromType<MemoryPlugin>();
+// kernelBuilder.Plugins.AddFromType<TimePlugin>();
+// kernelBuilder.Plugins.AddFromType<WeatherPlugin>();
+
+builder.Services.AddTransient<Kernel>(sp =>
+{
+    //  1.  Resolve plugins using the SCOPED provider (sp)
+    var learnedKnowledge = sp.GetRequiredService<LearnedKnowledgePlugin>();
+    var memory = sp.GetRequiredService<MemoryPlugin>();
+    var time = sp.GetRequiredService<TimePlugin>();
+    var weather = sp.GetRequiredService<WeatherPlugin>();
+
+    //  2.  Build the plugin collection manually
+    var plugins = new KernelPluginCollection
+    {
+        KernelPluginFactory.CreateFromObject(learnedKnowledge),
+        KernelPluginFactory.CreateFromObject(memory),
+        KernelPluginFactory.CreateFromObject(time),
+        KernelPluginFactory.CreateFromObject(weather)
+    };
+
+    //  3.  Return a fresh, perfectly scoped Kernel
+    //  Passing 'sp' to the Kernel ensures any future internal Semantic Kernel
+    //  resolutions use thse scope too
+    return new Kernel(sp, plugins);
+});
 
 var app = builder.Build();
 

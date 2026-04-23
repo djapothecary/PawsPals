@@ -87,7 +87,10 @@ const PawsPalsChatPage: React.FC = () => {
                 const newMessages = [...prev];
                 const lastIndex = newMessages.length - 1;
                 if (newMessages[lastIndex] && newMessages[lastIndex].role === "assistant") {
-                    newMessages[lastIndex].text += token;
+                    newMessages[lastIndex] = {
+                        ...newMessages[lastIndex],
+                        text: newMessages[lastIndex].text + token
+                    };
                 }
                 return newMessages;
             });
@@ -96,6 +99,19 @@ const PawsPalsChatPage: React.FC = () => {
         connection.on("ChatCompleted", () => {
             setIsStreaming(false);
             console.log("PawsPals Link: Leashed up!"); // consider some other silly/playfully terms
+
+            setMessages(prev => {
+                const newMessages = [...prev];
+                const lastIndex = newMessages.length - 1;
+
+                if (newMessages[lastIndex] && newMessages[lastIndex].role === "assistant") {
+                    newMessages[lastIndex] = {
+                        ...newMessages[lastIndex],
+                        timestamp: new Date().toLocaleTimeString()
+                    };
+                }
+                return newMessages;
+            });
         });
 
         connection.on("ReceiveError", (error) => {

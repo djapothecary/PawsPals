@@ -60,7 +60,7 @@ const ProfilePage: React.FC = () => {
     const navigate = useNavigate();
     // const { connection } = useSignalR();
 
-    //  1.  State Management
+    //  State Management
     const [activeStep, setActiveStep] = useState<number>(0);
     const [isCompleted, setIsCompleted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -68,8 +68,6 @@ const ProfilePage: React.FC = () => {
     const [formErrors, setFormErrors] = useState<Partial<Record<keyof typeof FormData, string>>>({});
     const [profileImage, setProfileImage] = useState<string | ArrayBuffer | null>(null);
     const [petProfileImage, setPetProfileImage] = useState<string | ArrayBuffer | null>(null);
-    //  I think that there should be a seperate PetProfilePicture
-    //  Verify that the entities and DTOs are created to handle this
     const { notify } = usePawsPalsHUD();
 
     const methods = useForm<FormSchemaType>({
@@ -97,24 +95,34 @@ const ProfilePage: React.FC = () => {
     const watchedPetName = watch("petName");
     const watchedPetBio = watch("petBio");
 
-
-    //  2.  Save Logic: Connecting to .Net
+    //  Save Logic: Connecting to .Net
     const onSubmit = async (data: FormSchemaType) => {
         setIsLoading(true);
         const token = localStorage.getItem("pawspals_token");
 
         try {
-            const response = await fetch("/api/user/update", {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
-                body: JSON.stringify(data)
-            });
+            const [userResponse, petResponse] = await Promise.all([
+                fetch("/api/user/update", {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                }),
+                fetch("/api/pet/update", {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                })
+            ]);
 
-            if (response.ok)
+            if (userResponse.ok && petResponse.ok) {
                 setIsCompleted(true);
+            }
         } catch (error) {
             console.error("Submission error:", error);
         } finally {
@@ -122,17 +130,11 @@ const ProfilePage: React.FC = () => {
         }
     };
 
-    //  TODO:   Feature:    use this if changing to PawsPalsMultiSelect
-    // const handleChildChange = (name: string, value: string) => {
-    //     setFormData({ ...formData, [name]: value });
-    // };
-
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files ? e.target.files[0] : null;
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                //  This results in a "data:image/jpeg;base64, ..." string
                 setProfileImage(reader.result);
                 setValue("profileImageBase64", reader.result as string);
             };
@@ -145,7 +147,7 @@ const ProfilePage: React.FC = () => {
         if (file) {
             const reader = new FileReader();
             reader.onloadend = () => {
-                //  This results in a "data:image/jpeg;base64, ..." string
+
                 setPetProfileImage(reader.result);
                 setValue("petProfileImageBase64", reader.result as string);
             };
@@ -154,47 +156,63 @@ const ProfilePage: React.FC = () => {
     };
 
     useEffect(() => {
-        const fetchProfile = async () => {
+        const fetchProfiles = async () => {
             setIsLoading(true);
             const token = localStorage.getItem("pawspals_token");
 
-            if(!token) return;
+            if (!token) return;
 
             try {
-                const response = await fetch("/api/user", {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    credentials: 'include'
-                });
+                // Fetch user and pet profiles concurrently
+                const [userResponse, petResponse] = await Promise.all([
+                    fetch("/api/user", {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include'
+                    }),
+                    fetch("/api/pet", {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include'
+                    })
+                ]);
 
-                if (response.ok) {
-                    const data  = await response.json();
-                    if (!data.isNew) {
-                        reset(data);
+                let combinedData = {};
 
-                        setProfileImage(data.profileImageBase64);
-                        setPetProfileImage(data.petProfileImageBase64);
-
-                        // Architect's Note: Do not call setIsCompleted(true) here!
-                        // If you do, it will immediately jump to the "Ready for Walkies"
-                        // screen instead of letting them edit their existing profile!
-                    }
+                if (userResponse.ok) {
+                    const userData = await userResponse.json();
+                    combinedData = { ...combinedData, ...userData };
+                    setProfileImage(userData.profileImageBase64);
                 }
+
+                // Handle pet profile response
+                if (petResponse.ok) {
+                    const petData = await petResponse.json();
+                    combinedData = { ...combinedData, ...petData };
+                    setPetProfileImage(petData.petProfileImageBase64);
+                }
+
+                reset(combinedData);
+                setIsCompleted(true);
             } catch (err) {
                 console.error("Profile Hydration Error: ", err);
             } finally {
                 setIsLoading(false);
             }
         };
-        fetchProfile();
-    }, [reset]);
 
+        fetchProfiles();
+    }, [reset]);
     //  TODO:   Feature:    create enums for animal types, breeds, etc and load them here
     //  use if/else logic: if dog then show breed (add "heinz 57" breed for a mix breed)
     //  if not dog, allow breed to be a text field for user data entry
+
 
     const steps = ['User Profile', 'Pet Profile'];
 
@@ -213,13 +231,13 @@ const ProfilePage: React.FC = () => {
                             bgcolor: 'rgba(164, 164, 164, 0.05)', // Very faint glass when idle
                             border: '1px solid transparent',
                             transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth snap
-                            '&:hover': {
-                                bgcolor: 'rgba(164, 164, 164, 0.2)',
-                                backdropFilter: 'blur(8px)',
-                                borderColor: theme.customColors.brandAccent,
-                                boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
-                                transform: 'translateY(-2px)' // Physically moves the button up!
-                            }
+                        '&:hover': {
+                            bgcolor: 'rgba(164, 164, 164, 0.2)',
+                            backdropFilter: 'blur(8px)',
+                            borderColor: theme.customColors.brandAccent,
+                            boxShadow: '0 6px 12px rgba(0, 0, 0, 0.4)', // Hover depth
+                            transform: 'translateY(-2px)' // Physically moves the button up!
+                        }
                         }}
                     >
                         User Profile
@@ -357,7 +375,7 @@ const ProfilePage: React.FC = () => {
                                     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
                                 }}
                                 onClick={async () => {
-                                    // Tell Zod to only validate these specific fields right now
+
                                     const isStep1Valid = await trigger(["firstName", "lastName", "dateOfBirth", "zipCode"]);
                                     if (isStep1Valid) {
                                         setActiveStep(activeStep + 1);

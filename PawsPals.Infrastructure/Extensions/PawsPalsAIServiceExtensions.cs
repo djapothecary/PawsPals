@@ -75,7 +75,7 @@ namespace PawsPals.Infrastructure.Extensions
 
                 //  Semantic Kernel bridge
                 IChatClient chatClient = new ChatClientBuilder((IChatClient)ollamaClient)
-                    .UseFunctionInvocation()
+                    //.UseFunctionInvocation()
                     .Build();
 
                 return chatClient.AsChatCompletionService();

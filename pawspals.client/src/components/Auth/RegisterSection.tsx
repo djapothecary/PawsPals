@@ -50,7 +50,7 @@ const RegisterSection: React.FC<RegisterSectionProps> = ({ isLoading }) => {
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.5)'
     };
 
-    const handleEulaAcceptance = (isAccepted: boolean) => {
+    const handleEulaAcceptance = () => {
         // This is handled by the form's watch mechanism
     };
 

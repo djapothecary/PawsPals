@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -91,7 +91,8 @@ const AuthPage: React.FC = () => {
         }
     });
 
-    const currentMethods = tabValue === 0 ? loginMethods : registerMethods;
+    // The two forms differ in shape, but the sections only read them through useFormContext
+    const currentMethods = (tabValue === 0 ? loginMethods : registerMethods) as unknown as UseFormReturn<AuthFormData>;
 
     const handleAuth = async (payload: AuthFormData) => {
         setIsLoading(true);
@@ -138,7 +139,7 @@ const AuthPage: React.FC = () => {
         }
     };
 
-    const handleTabChange = (e: React.SyntheticEvent, val: number) => {
+    const handleTabChange = (_event: React.SyntheticEvent, val: number) => {
         setTabValue(val);
         setError("");
         // Reset the form that's being switched to
@@ -210,8 +211,8 @@ const AuthPage: React.FC = () => {
                     </Alert>
                 )}
 
-                <FormProvider {...(tabValue === 0 ? loginMethods : registerMethods)}>
-                    <form onSubmit={currentMethods.handleSubmit((data) => handleAuth(data as AuthFormData))}>
+                <FormProvider {...currentMethods}>
+                    <form onSubmit={currentMethods.handleSubmit(handleAuth)}>
                         {tabValue === 0 ? (
                             <LoginSection isLoading={isLoading} />
                         ) : (

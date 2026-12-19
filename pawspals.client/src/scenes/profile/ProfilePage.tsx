@@ -10,10 +10,8 @@ import {
     Shield,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useSignalR } from '../../context/SignalRContext';
 // import PawsPalsMultiSelect from '../../components/Inputs/PawsPalsMultiSelect';
 import { GlassOverlay } from '../../components/Widgets/GlassOverlay';
-import { usePawsPalsHUD } from '../../context/PawsPalsHUDContext';
 import styled from 'styled-components';
 // import WalkingPaws from '../../components/Widgets/WalkingPaws';
 import UserSection from '../../components/Profile/UserSection';
@@ -58,17 +56,13 @@ const ProfilePage: React.FC = () => {
     const theme = useTheme();
     const colors = theme.customColors;
     const navigate = useNavigate();
-    // const { connection } = useSignalR();
 
     //  State Management
     const [activeStep, setActiveStep] = useState<number>(0);
     const [isCompleted, setIsCompleted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string>();
-    const [formErrors, setFormErrors] = useState<Partial<Record<keyof typeof FormData, string>>>({});
     const [profileImage, setProfileImage] = useState<string | ArrayBuffer | null>(null);
     const [petProfileImage, setPetProfileImage] = useState<string | ArrayBuffer | null>(null);
-    const { notify } = usePawsPalsHUD();
 
     const methods = useForm<FormSchemaType>({
         resolver: zodResolver(formSchema),

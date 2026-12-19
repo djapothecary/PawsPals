@@ -1,5 +1,4 @@
 using System.Numerics;
-using AngleSharp.Io;
 using Microsoft.Extensions.Logging;
 using PawsPals.Core.DTOs;
 using PawsPals.Core.Entities;

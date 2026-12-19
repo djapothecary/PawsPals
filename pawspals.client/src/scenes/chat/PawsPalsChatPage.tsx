@@ -35,7 +35,6 @@ const MessageContainer = styled(Box)`
 
 const PawsPalsChatPage: React.FC = () => {
     const theme = useTheme();
-    const colors = theme.customColors;
     const scrollRef = useRef<HTMLDivElement>(null);
 
     const { connection } = useSignalR();
@@ -127,7 +126,7 @@ const PawsPalsChatPage: React.FC = () => {
         };
     }, [connection, notify]);   // including notify in dependencies for stability
 
-    const sendMessage = async (e) => {
+    const sendMessage = async (e?: React.SyntheticEvent) => {
         if (e)
             e.preventDefault();
 
@@ -300,7 +299,6 @@ const PawsPalsChatPage: React.FC = () => {
                 </Box>
 
                 <MessageContainer
-                    colors={colors}
                     ref={scrollRef}>
                     {messages.map((msg) => (
                         <Box

@@ -9,7 +9,7 @@ interface LoginSectionProps {
 const LoginSection: React.FC<LoginSectionProps> = ({ isLoading }) => {
     const theme = useTheme();
     const colors = theme.customColors;
-    const { register, formState: { errors }, handleSubmit } = useFormContext();
+    const { register, formState: { errors } } = useFormContext();
 
     const textFieldSx = {
         bgcolor: 'rgba(164, 164, 164, 0.2)',

@@ -56,7 +56,7 @@ export const SignalRProvider = ({ children }: { children: React.ReactNode }) => 
             );
         });
 
-        newConnection.on("ReceivePrivateMessage", (senderId, message) => {
+        newConnection.on("ReceivePrivateMessage", (senderId) => {
             setUnreadCount(prev => prev + 1);
             notify(`Incoming transmission from Pal ${senderId.substring(0,5)}...`, "success", "Pack Link");
         });
